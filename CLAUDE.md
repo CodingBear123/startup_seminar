@@ -7,7 +7,7 @@ Plattform für digitale Akkreditive, verkauft an Banken. Sprache der Doku: Deuts
 1. Den Projektstand vom Start lesen. Bei Konflikten gilt das Repo, nicht die Erinnerung aus früheren Sitzungen.
 2. Eine Aufgabe nehmen und prüfen, ob sie frei ist: `gh issue view <nr> --json assignees`. Ist sie vergeben, eine andere wählen.
 3. Aufgabe übernehmen: `gh issue edit <nr> --add-assignee @me`.
-4. In einem eigenen Branch oder Worktree arbeiten, nie auf `main`. Name: `<nr>-kurzer-titel`.
+4. In einem eigenen Worktree arbeiten, nie auf `main`: `claude --worktree <nr>-kurzer-titel` erzeugt den Branch `worktree-<nr>-kurzer-titel`. Einrichtung und Befehle: [SETUP.md](SETUP.md).
 5. Vor dem PR die Tests laufen lassen und auf den neuesten Stand von `origin/main` bringen.
 6. PR mit Vorlage öffnen und das Issue verlinken (`Closes #<nr>`). Den PR prüft eine andere Person oder eine frische Instanz.
 
