@@ -12,3 +12,8 @@ target/
 *-keypair.json
 id.json
 .DS_Store
+.uploads/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/

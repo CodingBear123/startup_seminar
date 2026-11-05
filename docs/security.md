@@ -10,3 +10,14 @@ Die vollständige Analyse liegt in der Obsidian-Note „Akkreditiv – Security�
 | D4 | Käufer wählt Oracle, Schiedsstelle und Token selbst | Prüfung gegen Liste erlaubter Werte |
 | D5 | Audit-Log lässt sich mit Datenbankzugriff neu berechnen | Kettenwert ausserhalb des Systems festhalten |
 | D6 | Einzelner Oracle-Schlüssel | Zwei Unterschriften, Wartefrist, Limiten, Auszahlung nur an den eingetragenen Verkäufer |
+
+## Stand im Code
+
+Umgesetzt: Vier-Augen-Prüfung bei der Bank (und Status „Gesperrt“ (D3)), Abschluss überfälliger Deals (D2), Zugriff auf Dokumente nur für Beteiligte, Prüfung des Dateityps anhand des Inhalts, Geldbewegungen mit Eindeutigkeit pro Deal und Art sowie verkettete Ereignisse.
+
+Noch offen, bevor echte Daten ins System dürfen:
+
+- Die Anmeldung ist eine Demo ohne Passwort (`DEMO_LOGIN=1`).
+- Geld wird nur simuliert, und das eBL wird nicht wirklich übertragen (D1).
+- Der Kettenwert liegt nur in der Datenbank (D5).
+- Dokumente liegen unverschlüsselt im lokalen Ordner `.uploads`.
