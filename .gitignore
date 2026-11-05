@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.claude/worktrees/
+node_modules/
+dist/
+.next/
+target/
+*.pem
+*.key
+*-keypair.json
+id.json
+.DS_Store
