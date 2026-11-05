@@ -1,0 +1,29 @@
+name: Aufgabe
+description: Eine klar abgegrenzte Aufgabe für eine Person oder Instanz
+body:
+  - type: textarea
+    id: ziel
+    attributes:
+      label: Ziel
+      description: Was soll danach funktionieren?
+    validations:
+      required: true
+  - type: textarea
+    id: bereich
+    attributes:
+      label: Bereich
+      description: Welche Dateien oder Module sind betroffen?
+    validations:
+      required: true
+  - type: textarea
+    id: fertig
+    attributes:
+      label: Fertig, wenn
+      description: Woran erkennt man, dass die Aufgabe erledigt ist?
+    validations:
+      required: true
+  - type: input
+    id: abhaengig
+    attributes:
+      label: Abhängig von
+      description: Issue-Nummern, die zuerst erledigt sein müssen

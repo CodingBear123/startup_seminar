@@ -1,0 +1,23 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hooks und Konfiguration prüfen
+        run: |
+          bash -n .claude/hooks/*.sh
+          jq empty .claude/settings.json
+      - name: Node-Projekt prüfen, sobald vorhanden
+        if: hashFiles('package-lock.json') != ''
+        run: |
+          npm ci
+          npm run lint --if-present
+          npm run typecheck --if-present
+          npm test --if-present

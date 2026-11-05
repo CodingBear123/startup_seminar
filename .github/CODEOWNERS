@@ -1,0 +1,6 @@
+# Platzhalter durch echte GitHub-Namen ersetzen und die Zeilen aktivieren.
+# Ungültige Namen ignoriert GitHub für die jeweilige Regel.
+# /src/settlement/  @GITHUB_NAME
+# /docs/security.md @GITHUB_NAME
+# /.github/         @GITHUB_NAME
+# /.claude/         @GITHUB_NAME
