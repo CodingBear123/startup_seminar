@@ -16,3 +16,117 @@ export function formatMoney(amountMinor: number, currency: string): string {
   const cents = String(abs % 100).padStart(2, "0");
   return `${currency} ${amountMinor < 0 ? "-" : ""}${whole}.${cents}`;
 }
+
+export const BUY_FEE_BP = 200;
+export const SALE_FEE_BP = 100;
+export const MANAGEMENT_FEE_BP = 50;
+export const WITHHOLDING_TAX_BP = 3500;
+
+export interface HouseFinance {
+  valueMinor: number;
+  mortgageMinor: number;
+  mortgageRateBp: number;
+  annualRentMinor: number;
+  annualCostsMinor: number;
+  sharePriceMinor: number;
+}
+
+export interface Funding {
+  sharesSold: number;
+  sharesMinimum: number;
+  sharesOffered: number;
+}
+
+export type FundingStatus = "collecting" | "minimum_reached" | "fully_funded";
+export type TradeError = "invalid_shares" | "not_enough_shares";
+
+function percentOf(amountMinor: number, bp: number): number {
+  return Math.round((amountMinor * bp) / 10_000);
+}
+
+/** Eigenkapital des Hauses: alles, was nicht über die Hypothek finanziert ist. */
+export function equityMinor(house: HouseFinance): number {
+  return house.valueMinor - house.mortgageMinor;
+}
+
+/** Alle Aktien der Objekt-AG, auch die des Verkäufers. Die Ausschüttung verteilt sich auf sie alle. */
+export function totalShares(house: HouseFinance): number {
+  return Math.floor(equityMinor(house) / house.sharePriceMinor);
+}
+
+export function distributionBreakdown(house: HouseFinance) {
+  const interestMinor = percentOf(house.mortgageMinor, house.mortgageRateBp);
+  const managementFeeMinor = percentOf(equityMinor(house), MANAGEMENT_FEE_BP);
+  return {
+    rentMinor: house.annualRentMinor,
+    costsMinor: house.annualCostsMinor,
+    interestMinor,
+    managementFeeMinor,
+    distributionMinor: house.annualRentMinor - house.annualCostsMinor - interestMinor - managementFeeMinor,
+  };
+}
+
+/** Jährliche Ausschüttung auf das Eigenkapital in Basispunkten, vor Steuern. */
+export function distributionYieldBp(house: HouseFinance): number {
+  return Math.round((distributionBreakdown(house).distributionMinor * 10_000) / equityMinor(house));
+}
+
+export function annualEarningsMinor(shares: number, house: HouseFinance): number {
+  return Math.round((shares * distributionBreakdown(house).distributionMinor) / totalShares(house));
+}
+
+export function monthlyEarningsMinor(shares: number, house: HouseFinance): number {
+  return Math.round(annualEarningsMinor(shares, house) / 12);
+}
+
+export function quotePurchase(shares: number, sharePriceMinor: number) {
+  const grossMinor = shares * sharePriceMinor;
+  const feeMinor = percentOf(grossMinor, BUY_FEE_BP);
+  return { grossMinor, feeMinor, totalMinor: grossMinor + feeMinor };
+}
+
+export function quoteSale(shares: number, sharePriceMinor: number) {
+  const grossMinor = shares * sharePriceMinor;
+  const feeMinor = percentOf(grossMinor, SALE_FEE_BP);
+  return { grossMinor, feeMinor, totalMinor: grossMinor - feeMinor };
+}
+
+/** Verdiente Miete wird einmal jährlich als Dividende ausbezahlt, abzüglich Verrechnungssteuer. */
+export function payoutAfterWithholding(earnedMinor: number) {
+  const withheldMinor = percentOf(earnedMinor, WITHHOLDING_TAX_BP);
+  return { withheldMinor, netMinor: earnedMinor - withheldMinor };
+}
+
+export function parseShares(input: string): number | null {
+  if (!/^\d{1,7}$/.test(input.trim())) return null;
+  const shares = Number(input);
+  return shares >= 1 ? shares : null;
+}
+
+export function sharesAvailable(funding: Funding): number {
+  return Math.max(funding.sharesOffered - funding.sharesSold, 0);
+}
+
+export function checkPurchase(shares: number, funding: Funding): TradeError | null {
+  if (!Number.isInteger(shares) || shares < 1) return "invalid_shares";
+  return shares > sharesAvailable(funding) ? "not_enough_shares" : null;
+}
+
+export function checkSale(shares: number, sharesHeld: number): TradeError | null {
+  if (!Number.isInteger(shares) || shares < 1) return "invalid_shares";
+  return shares > sharesHeld ? "not_enough_shares" : null;
+}
+
+export function fundingStatus(funding: Funding): FundingStatus {
+  if (funding.sharesSold >= funding.sharesOffered) return "fully_funded";
+  return funding.sharesSold >= funding.sharesMinimum ? "minimum_reached" : "collecting";
+}
+
+/** Miete wird erst verdient, wenn das Mindestziel erreicht ist. Vorher gehört das Haus der AG noch nicht. */
+export function earnsRent(funding: Funding): boolean {
+  return funding.sharesSold >= funding.sharesMinimum;
+}
+
+export function formatPercent(bp: number, decimals = 1): string {
+  return `${(bp / 100).toFixed(decimals).replace(".", ",")} %`;
+}
