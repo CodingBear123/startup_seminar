@@ -8,10 +8,10 @@ export default defineConfig({
   fullyParallel: false,
   use: { baseURL: "http://localhost:3100", screenshot: "only-on-failure" },
   webServer: {
-    command: "npm run db:reset && npm run dev -w @akkreditiv/web -- --port 3100",
+    command: "npm run db:reset && npm run dev -w @seminar/web -- --port 3100",
     url: "http://localhost:3100",
     reuseExistingServer: false,
     timeout: 120_000,
-    env: { DATABASE_URL, DEMO_LOGIN: "1" },
+    env: { DATABASE_URL },
   },
 });

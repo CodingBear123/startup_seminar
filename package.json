@@ -10,17 +10,17 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "npm run dev -w @akkreditiv/web",
-    "build": "npm run build -w @akkreditiv/web",
-    "start": "npm run start -w @akkreditiv/web",
-    "lint": "npm run lint -w @akkreditiv/web",
+    "dev": "npm run dev -w @seminar/web",
+    "build": "npm run build -w @seminar/web",
+    "start": "npm run start -w @seminar/web",
+    "lint": "npm run lint -w @seminar/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "db:generate": "npm run generate -w @akkreditiv/db",
-    "db:migrate": "npm run migrate -w @akkreditiv/db",
-    "db:seed": "npm run seed -w @akkreditiv/db",
-    "db:reset": "npm run reset -w @akkreditiv/db"
+    "db:generate": "npm run generate -w @seminar/db",
+    "db:migrate": "npm run migrate -w @seminar/db",
+    "db:seed": "npm run seed -w @seminar/db",
+    "db:reset": "npm run reset -w @seminar/db"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",

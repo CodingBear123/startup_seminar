@@ -7,7 +7,7 @@ export type Db = NodePgDatabase<typeof schema>;
 
 declare global {
   // Verhindert im Dev-Modus neue Verbindungspools bei jedem Neuladen.
-  var __akkreditivDb: { pool: Pool; db: Db } | undefined;
+  var __appDb: { pool: Pool; db: Db } | undefined;
 }
 
 export function getPool(): Pool {
@@ -19,11 +19,11 @@ export function getDb(): Db {
 }
 
 function connection() {
-  if (!globalThis.__akkreditivDb) {
+  if (!globalThis.__appDb) {
     const connectionString = process.env.DATABASE_URL;
     if (!connectionString) throw new Error("DATABASE_URL fehlt. Kopiere .env.example nach .env.");
     const pool = new Pool({ connectionString, max: 10 });
-    globalThis.__akkreditivDb = { pool, db: drizzle(pool, { schema }) };
+    globalThis.__appDb = { pool, db: drizzle(pool, { schema }) };
   }
-  return globalThis.__akkreditivDb;
+  return globalThis.__appDb;
 }

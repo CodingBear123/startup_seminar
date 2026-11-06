@@ -9,11 +9,10 @@ try {
 }
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@akkreditiv/db", "@akkreditiv/domain"],
+  transpilePackages: ["@seminar/db", "@seminar/domain"],
   serverExternalPackages: ["pg"],
   outputFileTracingRoot: resolve(process.cwd(), "../.."),
   turbopack: { root: resolve(process.cwd(), "../..") },
-  experimental: { serverActions: { bodySizeLimit: "32mb" } },
   async headers() {
     return [
       {

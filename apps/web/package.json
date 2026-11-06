@@ -1,5 +1,5 @@
 {
-  "name": "@akkreditiv/web",
+  "name": "@seminar/web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,8 +11,8 @@
     "typecheck": "next typegen && tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@akkreditiv/db": "*",
-    "@akkreditiv/domain": "*",
+    "@seminar/db": "*",
+    "@seminar/domain": "*",
     "drizzle-orm": "^0.45.4",
     "next": "^16.4.5",
     "react": "^19.3.1",
