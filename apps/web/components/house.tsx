@@ -3,7 +3,7 @@ import Link from "next/link";
 import { distributionYieldBp, formatMoney, formatPercent, fundingStatus, type FundingStatus } from "@seminar/domain";
 import type { Property } from "@/lib/store";
 import { FallOnView } from "./fall-on-view";
-import { Mosaic, fallPlan, filledTiles } from "./mosaic";
+import { BUILD_MS, Mosaic } from "./mosaic";
 
 const STATUS_TEXT: Record<FundingStatus, string> = {
   collecting: "Sammelt bis zum Mindestziel",
@@ -58,7 +58,7 @@ export function HouseMosaic({
   );
 }
 
-/** Das Haus baut sich aus den bezahlten Steinchen auf, sobald es im Bild ist. Die Zahl läuft im gleichen Takt mit. */
+/** Das Haus baut sich Reihe für Reihe aus den bezahlten Steinchen auf, sobald es im Bild ist. Die Zahl läuft im gleichen Takt mit. */
 export function FallingHouse({
   property,
   ownShares,
@@ -73,8 +73,7 @@ export function FallingHouse({
   className?: string;
 }) {
   const percent = Math.round((property.sharesSold / property.sharesOffered) * 100);
-  const plan = fallPlan(filledTiles(property.floors, property.unitsPerFloor, property.sharesSold, property.sharesOffered));
-  const countStyle = { "--count-to": percent, "--count-duration": `${plan.total}ms`, animationDelay: `${fallDelay}ms` } as CSSProperties;
+  const countStyle = { "--count-to": percent, "--count-duration": `${BUILD_MS}ms`, animationDelay: `${fallDelay}ms` } as CSSProperties;
   return (
     <FallOnView>
       {showCount ? (

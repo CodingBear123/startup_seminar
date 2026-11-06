@@ -10,11 +10,15 @@ Privatpersonen ohne Immobilienerfahrung kaufen Anteile an einzelnen Schweizer Me
 
 Eine Tessera ist ein Steinchen eines Mosaiks. Für den Pitch sorgen die Übergänge für die Aufmerksamkeit, und jede Transformation startet auf einen Tastendruck oder Klick. Die Farben bleiben ruhig: die Fassaden der Häuser, Verputz und Emailblau.
 
-**Startscreen.** Eine Stadt aus den Fassaden der Häuser steht über die ganze Breite. Auf Pfeil runter oder den Knopf fliegen die Steine zu einem einzigen Haus zusammen. Jedes der neun Fenster führt in einen Abschnitt und hat dessen Farbe, die Tür führt zum Marktplatz.
+**Startscreen.** Eine Stadt aus den Fassaden der Häuser steht über die ganze Breite. Auf Pfeil runter oder den Knopf fliessen die Steine zu einem einzigen Haus zusammen, von unten nach oben wie auf dem Bau. Jedes der neun Fenster ist ein Kapitel und hat dessen Farbe, die Tür führt zum Marktplatz.
 
-**Fensterflug.** Beim Klick auf ein Fenster (oder Pfeil runter ins erste Fenster) zoomt die Kamera hinein, das Fenster wird zur Fläche, und die Fläche ist der nächste Abschnitt. Zurück zum Startscreen fliegt sie wieder hinaus.
+**Eine einzige Kamerafahrt.** Die ganze Präsentation spielt am selben Haus. Ein Kapitel ist der Blick durch ein Fenster. Pfeil runter fährt die Kamera ein Stück zurück, zum Nachbarfenster und hinein, ohne Umweg über den Startscreen. Die Fenster liegen deshalb in Schlangenlinie, das nächste Kapitel ist immer direkt daneben. Nach dem letzten Kapitel fährt die Kamera hinaus: Das ganze Haus ist der Schluss. Die Bahn folgt van Wijk und Nuij, es gibt keine Drehung und keine langen Wege. Die Taste T wechselt zur Überblendung, der Reserve, falls ein Beamer ruckelt.
 
-**Mosaik-Übergang.** Zwischen den übrigen Abschnitten klappt eine Welle aus Steinen in der Zielfarbe über den Bildschirm und wieder weg. Die Taste T wechselt zur Farbflut, der Reserve, falls ein Beamer ruckelt.
+**Das kleine Haus.** Die Kopfzeile zeigt das Haus im Kleinen mit Kapitelname und Stand: gefüllt ist gezeigt, gelb bist du, umrandet kommt noch. Der Klick führt zurück zum ganzen Haus. Eine Navigation an der Seite gibt es nicht.
+
+**Bewegung.** Alle Eintritte sind dieselbe Bewegung: kurz von unten einblenden, nie drehen oder federn. Häuser wachsen Reihe für Reihe. Animiert werden nur Durchsichtigkeit und Lage oder eine Zeichenfläche, nie viele einzelne SVG-Elemente.
+
+**Steine.** Sie liegen auf einem strengen Raster mit gleicher Fuge, ohne Zufallsversatz. Die Wandfarbe folgt einem festen Muster, Fenster und Türen sind geschlossene Flächen in einem Ton. Das Vorbild ist die Zürcher Konkrete Kunst, etwa die Farbraster von Richard Paul Lohse. Steine sind kantig, Flächen haben 2 px Radius.
 
 **Steinchen als Bedeutung.** In den Inseraten und auf Häusern sind ausgefüllte Steinchen weiterhin Zahlungen und umrandete Zusagen. Im Kostenvergleich steht ein Stein für CHF 2'000. Gelb gehört nur dem Eigenen. Auf dem Startscreen, in Übergängen und bei den Team-Bildern sind Steinchen Dekoration.
 
@@ -34,7 +38,7 @@ Alle Werte stehen als CSS-Variablen in `apps/web/app/globals.css`, die Farben de
 | Messing | `#c2a868` | Abzeichen, Kartenpunkte, die eigene Marke im Wettbewerb |
 | Eigenes Steinchen | `#ffd21f` | Nur für Eigenes |
 
-Die Abschnitte wechseln zwischen Verputz und Emailblau, jeweils mit einer Textfarbe mit mindestens 4.5:1 Kontrast. Die Farben der Fassaden stehen in `apps/web/components/mosaic.tsx`.
+Noch nicht bezahlte Steine sind ein blasser Schatten ihrer Fassadenfarbe. Die Abschnitte wechseln zwischen Verputz und Emailblau, jeweils mit einer Textfarbe mit mindestens 4.5:1 Kontrast. Die Farben der Fassaden stehen in `apps/web/components/mosaic.tsx`.
 
 ## Schrift
 
@@ -55,7 +59,7 @@ Unbounded für Titel und grosse Zahlen, Overpass für Fliesstext und Bedieneleme
 - Alles funktioniert mit Tastatur, und Formulare funktionieren auch ohne JavaScript, soweit möglich.
 - Nutzbar ab 360 px Breite, ohne seitliches Scrollen der Seite.
 - Das Mosaik hat eine Textbeschreibung, und der Finanzierungsstand steht immer auch als Text daneben.
-- Bei `prefers-reduced-motion` entfallen Stadt, Fensterflug, Übergänge, Eintritte, Laufband, der Fall der Steinchen, die Simulation der Zusagen und das Zwischenbild nach dem Kauf. Ohne JavaScript stehen das Haus und die Fenster als Links im Endzustand.
+- Bei `prefers-reduced-motion` entfallen Stadt, Kamerafahrt, Eintritte, Laufband, der Fall der Steinchen, die Simulation der Zusagen und das Zwischenbild nach dem Kauf. Ohne JavaScript stehen das Haus und die Fenster als Links im Endzustand.
 
 ## Noch offen
 

@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { FLOOR_PLAN } from "@/lib/house-plan";
 import { CHAPTERS } from "@/lib/pitch";
 import { heroBridge } from "./show-bridge";
 
 const GLIDE = 700;
 const TOLERANCE = 4;
 const KEYS: Record<string, 1 | -1> = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 };
-const ACCENTS = ["#3f8577", "#94403a", "#55779b", "#c99f4a", "#f3f5f1", "#16202b"];
 const STYLE_KEY = "tessera-uebergang";
 
-type Transition = "mosaik" | "flut";
+type Transition = "fahrt" | "blende";
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const jump = (top: number) => window.scrollTo({ top, behavior: "instant" });
@@ -29,70 +30,68 @@ function currentIndex(sections: HTMLElement[]) {
   return Math.max(index, 0);
 }
 
-/** Bedeckt den Bildschirm mit Steinen in der Farbe des Ziels, springt darunter hin und klappt die Steine weg. */
-async function mosaicWipe(color: string, direction: 1 | -1, arrive: () => void) {
-  const cols = window.innerWidth < 700 ? 8 : 16;
-  const rows = Math.ceil((cols * window.innerHeight) / window.innerWidth);
-  const overlay = document.createElement("div");
-  overlay.className = "wipe";
-  overlay.style.gridTemplate = `repeat(${rows}, 1fr) / repeat(${cols}, 1fr)`;
-  const tiles: { el: HTMLElement; wave: number }[] = [];
-  for (let row = 0; row < rows; row++) {
-    for (let col = 0; col < cols; col++) {
-      const el = document.createElement("i");
-      const accent = Math.random() < 0.16 ? ACCENTS[Math.floor(Math.random() * ACCENTS.length)]! : color;
-      el.style.background = accent;
-      overlay.append(el);
-      const fromEdge = direction === 1 ? rows - 1 - row : row;
-      tiles.push({ el, wave: (fromEdge / rows) * 0.75 + (col / cols) * 0.25 + Math.random() * 0.06 });
-    }
-  }
-  document.body.append(overlay);
-  await Promise.all(tiles.map(({ el, wave }) =>
-    el.animate(
-      [{ transform: "scale(0) rotate(-70deg)" }, { transform: "scale(1.06) rotate(0deg)" }],
-      { duration: 340, delay: wave * 420, easing: "cubic-bezier(.3,1.4,.5,1)", fill: "both" },
-    ).finished));
-  arrive();
-  await Promise.all(tiles.map(({ el, wave }) =>
-    el.animate(
-      [{ transform: "perspective(600px) rotateY(0deg)", background: el.style.background }, { transform: "perspective(600px) rotateY(90deg)", background: color }],
-      { duration: 300, delay: wave * 380, easing: "ease-in", fill: "both" },
-    ).finished));
-  overlay.remove();
-}
+// Der Platz in der Kopfzeile ändert sich nie, nur auf dem Server gibt es ihn noch nicht.
+const subscribeNever = () => () => {};
+const findSlot = () => document.getElementById("show-slot");
+const noSlot = () => null;
 
-/** Die Reserve, falls der Beamer beim Mosaik ruckelt: eine Farbe breitet sich als Kreis aus. Nur eine einzige Fläche wird bewegt. */
-async function colorFlood(color: string, direction: 1 | -1, arrive: () => void) {
+/** Die Reserve, falls ein Beamer bei der Kamerafahrt ruckelt: Die Zielfarbe blendet über und wieder weg. */
+async function colorFade(color: string, arrive: () => void) {
   const overlay = document.createElement("div");
   overlay.className = "wipe";
   overlay.style.background = color;
   document.body.append(overlay);
-  const at = direction === 1 ? "50% 100%" : "50% 0%";
-  await overlay.animate(
-    [{ clipPath: `circle(0% at ${at})` }, { clipPath: `circle(130% at ${at})` }],
-    { duration: 620, easing: "cubic-bezier(.6,0,.3,1)", fill: "both" },
-  ).finished;
+  await overlay.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out", fill: "both" }).finished;
   arrive();
-  await overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "both" }).finished;
+  await overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: "ease-out", fill: "both" }).finished;
   overlay.remove();
 }
 
+/** Das Haus im Kleinen in der Kopfzeile: gefüllt ist gezeigt, gelb ist hier, umrandet kommt noch. Der Klick führt zurück zum ganzen Haus. */
+function FloorPlan({ active }: { active: number }) {
+  const chapter = active > 0 ? CHAPTERS[active - 1] : null;
+  const status = chapter ? `${chapter.label}, Kapitel ${active} von ${CHAPTERS.length}` : "Übersicht";
+  return (
+    <a href="#start" data-goto="start" className="floorplan" aria-label={`Zurück zum ganzen Haus. Du bist hier: ${status}`}>
+      {chapter ? (
+        <span className="floorplan-text">
+          <b key={chapter.id}>{chapter.label}</b>
+          <small>{active} von {CHAPTERS.length}</small>
+        </span>
+      ) : null}
+      <svg viewBox="0 0 38 40" aria-hidden="true">
+        <path d="M0 10V6h4V3h4V0h22v3h4v3h4v4z" className="floorplan-roof" />
+        {FLOOR_PLAN.map((item, index) => (
+          <rect
+            key={item.chapter.id}
+            x={1 + item.column * 13}
+            y={12 + item.floor * 10}
+            width="10"
+            height="8"
+            className={index + 1 === active ? "is-here" : index + 1 < active ? "is-done" : undefined}
+          />
+        ))}
+      </svg>
+    </a>
+  );
+}
+
 /**
- * Führt durch die Präsentation. Pfeile und Bild hoch/runter (auch Presenter) wechseln den Abschnitt, Pos1 und Esc führen zum Startscreen.
- * Die Taste T wechselt zwischen Mosaik und Farbflut.
+ * Führt durch die Präsentation. Pfeile und Bild hoch/runter (auch Presenter) fahren zum nächsten Fenster, Pos1 und Esc zum ganzen Haus.
+ * Nach dem letzten Kapitel fährt die Kamera ebenfalls hinaus: Das ganze Haus ist der Schluss. Die Taste T wechselt zur Überblendung.
  */
 export function SegmentShow() {
   const [active, setActive] = useState(0);
   const [notice, setNotice] = useState("");
-  const transition = useRef<Transition>("mosaik");
+  const slot = useSyncExternalStore(subscribeNever, findSlot, noSlot);
+  const transition = useRef<Transition>("fahrt");
   const busy = useRef(false);
 
   useEffect(() => {
     try {
-      if (window.localStorage.getItem(STYLE_KEY) === "flut") transition.current = "flut";
+      if (window.localStorage.getItem(STYLE_KEY) === "blende") transition.current = "blende";
     } catch {
-      // Ohne Speicher gilt das Mosaik.
+      // Ohne Speicher gilt die Kamerafahrt.
     }
 
     const sections = sectionsOf();
@@ -100,7 +99,7 @@ export function SegmentShow() {
       (entries) => {
         for (const entry of entries) {
           entry.target.classList.toggle("is-active", entry.isIntersecting);
-          if (entry.isIntersecting) setActive(sections.indexOf(entry.target as HTMLElement));
+          if (entry.isIntersecting && !busy.current) setActive(sections.indexOf(entry.target as HTMLElement));
         }
       },
       { rootMargin: "-45% 0px -45% 0px" },
@@ -134,31 +133,21 @@ export function SegmentShow() {
       const from = currentIndex(sections);
       if (target === from) return;
       const section = sections[target]!;
-      const chapter = section.id;
-      const arrive = () => {
-        if (target === 0) hero?.reset();
-        jump(topOf(section));
-      };
+      const arrive = () => jump(topOf(section));
       if (reduced()) {
         arrive();
         return;
       }
+      setActive(target);
       void run(async () => {
-        if (from === 0 && hero) {
-          if (hero.stage() === "city") await hero.assemble();
-          await hero.flyIn(chapter);
-          arrive();
+        if (transition.current === "blende" || !hero) {
+          if (target !== 0 && hero?.stage() === "city") await hero.assemble();
+          const color = getComputedStyle(section).getPropertyValue("--bg").trim() || "#f3f5f1";
+          await colorFade(color, arrive);
           return;
         }
-        if (target === 0 && hero && sections[from]?.id) {
-          const flight = hero.flyOut(sections[from]!.id);
-          jump(0);
-          await flight;
-          return;
-        }
-        const color = getComputedStyle(section).getPropertyValue("--bg").trim() || "#123a6b";
-        const direction = target > from ? 1 : -1;
-        await (transition.current === "flut" ? colorFlood : mosaicWipe)(color, direction, arrive);
+        if (hero.stage() === "city") await hero.assemble();
+        await hero.fly(from === 0 ? null : sections[from]!.id, target === 0 ? null : section.id, arrive);
       });
     };
 
@@ -188,8 +177,9 @@ export function SegmentShow() {
         glide(Math.max(y - height * 0.8, top));
         return;
       }
+      // Nach dem letzten Fenster geht es wieder hinaus zum ganzen Haus.
       const target = index + direction;
-      if (target >= 0 && target < sections.length) goTo(target);
+      goTo(target >= sections.length ? 0 : Math.max(target, 0));
     };
 
     const onKey = (event: KeyboardEvent) => {
@@ -203,8 +193,8 @@ export function SegmentShow() {
         event.preventDefault();
         if (!busy.current) goTo(0);
       } else if (event.key.toLowerCase() === "t") {
-        transition.current = transition.current === "mosaik" ? "flut" : "mosaik";
-        setNotice(transition.current === "mosaik" ? "Übergang: Mosaik" : "Übergang: Farbflut");
+        transition.current = transition.current === "fahrt" ? "blende" : "fahrt";
+        setNotice(transition.current === "fahrt" ? "Übergang: Kamerafahrt" : "Übergang: Überblendung");
         try {
           window.localStorage.setItem(STYLE_KEY, transition.current);
         } catch {
@@ -242,12 +232,7 @@ export function SegmentShow() {
 
   return (
     <>
-      <nav className="rail" aria-label="Abschnitte">
-        <a href="#start" data-goto="start" aria-label="Startscreen" aria-current={active === 0 ? "true" : undefined} />
-        {CHAPTERS.map((chapter, index) => (
-          <a key={chapter.id} href={`#${chapter.id}`} data-goto={chapter.id} aria-label={chapter.label} title={chapter.label} aria-current={active === index + 1 ? "true" : undefined} />
-        ))}
-      </nav>
+      {slot ? createPortal(<FloorPlan active={active} />, slot) : null}
       {notice ? <p className="show-notice">{notice}</p> : null}
     </>
   );

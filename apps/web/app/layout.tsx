@@ -28,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <input id="suche" type="search" name="q" placeholder="Ort oder PLZ suchen" />
             <button type="submit">Suchen</button>
           </form>
+          <div id="show-slot" />
           <nav aria-label="Hauptnavigation">
             <Link href="/haeuser">Häuser</Link>
             <Link href="/portfolio">Portfolio</Link>

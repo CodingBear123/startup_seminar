@@ -63,22 +63,32 @@ test("Stadt wird Haus, Fenster und Pfeiltasten führen durch die Abschnitte", as
 
   await page.keyboard.press("ArrowDown");
   await expect.poll(scrollY, { timeout: 4000 }).toBe(second);
-  await expect(page.locator(".wipe")).toHaveCount(0);
+  await expect(page.locator(".wipe, .flight.is-on")).toHaveCount(0);
   await page.keyboard.press("ArrowUp");
   await expect.poll(scrollY, { timeout: 4000 }).toBe(first);
-  await expect(page.locator(".wipe")).toHaveCount(0);
+  await expect(page.locator(".wipe, .flight.is-on")).toHaveCount(0);
 
   await page.keyboard.press("t");
-  await expect(page.getByText("Übergang: Farbflut")).toBeVisible();
+  await expect(page.getByText("Übergang: Überblendung")).toBeVisible();
   await page.keyboard.press("ArrowDown");
   await expect.poll(scrollY, { timeout: 4000 }).toBe(second);
-  await expect(page.locator(".wipe")).toHaveCount(0);
+  await expect(page.locator(".wipe, .flight.is-on")).toHaveCount(0);
   await page.keyboard.press("t");
 
   await page.keyboard.press("Escape");
   await expect.poll(scrollY, { timeout: 4000 }).toBe(0);
   await expect(hero).toHaveAttribute("data-flying", "false", { timeout: 4000 });
   await expect(windows.getByRole("link", { name: "Über uns" })).toBeVisible();
+
+  // Das kleine Haus in der Kopfzeile zeigt das Kapitel und führt zurück. Nach dem letzten Kapitel endet die Fahrt beim ganzen Haus.
+  await windows.getByRole("link", { name: "Über uns" }).click();
+  await expect(page.getByRole("link", { name: /Du bist hier: Über uns, Kapitel 9 von 9/ })).toBeVisible();
+  await expect(page.locator("#ueber-uns")).toHaveClass(/is-active/, { timeout: 4000 });
+  await expect(page.locator(".flight.is-on")).toHaveCount(0, { timeout: 4000 });
+  await page.keyboard.press("ArrowDown");
+  await expect.poll(scrollY, { timeout: 4000 }).toBe(0);
+  await expect(hero).toHaveAttribute("data-flying", "false", { timeout: 4000 });
+  await expect(page.getByRole("link", { name: /Du bist hier: Übersicht/ })).toBeVisible();
 });
 
 test("Herz zählt die Merkliste, Filter blendet Inserate aus, Suche filtert die Häuser", async ({ page }) => {
@@ -160,7 +170,7 @@ test("Ohne Bewegung bleibt das Haus sichtbar und der Kauf läuft ohne Zwischenbi
 
   await page.getByRole("button", { name: "Demo zurücksetzen" }).click();
   await expect(page).toHaveURL("/");
-  await expect(page.locator(".tile-fall").first()).toHaveCSS("animation-name", "none");
+  await expect(page.locator(".tile-courses").first()).toHaveCSS("animation-name", "none");
   await waitForHydration(page);
   await page.getByRole("button", { name: "Ich würde investieren" }).first().click();
   await expect(page.getByText(/Bezahlt an Tag/)).toBeVisible();

@@ -1,8 +1,8 @@
 "use client";
 
-import { memo, useEffect, useState, type CSSProperties } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { WATCHLIST_EVENT } from "@/lib/brand";
-import { PALETTES, TILE, buildTiles, rng } from "./mosaic";
+import { GROUT, PALETTES, TILE, buildTiles, ghost, rng, tileFill } from "./mosaic";
 import { Segment } from "./segment";
 import { Ticker } from "./ticker";
 import { useMotionAllowed } from "./use-motion-allowed";
@@ -67,52 +67,89 @@ function dayAt(listing: Listing, time: number) {
   return Math.min(listing.goalDay + PAY_DAYS, listing.goalDay + Math.floor(((time - listing.pledgeEnd) / PAY_DURATION) * (PAY_DAYS + 1)));
 }
 
-/** Hält die Steinchen ausserhalb des Takts der Zahlen: Sie laufen allein über CSS. Umrandet ist zugesagt, ausgefüllt ist bezahlt. */
-const Facade = memo(function Facade({ listing, started }: { listing: Listing; started: boolean }) {
+const PLEDGE_TILE = "#123a6b";
+const OWN_RING = "#a67c00";
+const DROP_MS = 380;
+const PAID_MS = 320;
+
+/** Die Fassade vor dem ersten Klick. Sie braucht kein JavaScript. Umrandet ist zugesagt. */
+const StillFacade = memo(function StillFacade({ listing }: { listing: Listing }) {
   const { tiles, cols, rows } = buildTiles(listing.floors, listing.units);
-  const colors = PALETTES[listing.palette]!;
-  const random = rng(listing.name);
   return (
     <svg viewBox={`-2 -2 ${cols * TILE + 4} ${rows * TILE + 4}`} className="mosaic" role="img" aria-label={`Fassade von ${listing.name} aus Steinchen`}>
-      {tiles.map((tile, index) => {
-        const shades = colors[tile.kind];
-        const shade = shades[Math.floor(random() * shades.length)]!;
-        const spin = random();
+      {(["roof", "wall", "window", "door"] as const).map((kind) => (
+        <path key={kind} fill={ghost(listing.palette, kind)} d={tiles.filter((tile) => tile.kind === kind).map((tile) => `M${tile.col * TILE} ${tile.row * TILE}h${tile.w}v${tile.h}h${-tile.w}z`).join("")} />
+      ))}
+      <path fill={PLEDGE_TILE} fillOpacity="0.14" stroke={PLEDGE_TILE} d={tiles.slice(0, listing.startCount).map((tile) => `M${tile.col * TILE + 0.5} ${tile.row * TILE + 0.5}h${TILE - GROUT - 1}v${TILE - GROUT - 1}h${-(TILE - GROUT - 1)}z`).join("")} />
+    </svg>
+  );
+});
+
+/** Der Lauf der Zusagen und Zahlungen auf einer einzigen Zeichenfläche. Die Zahlen der Karte laufen in einem eigenen, langsameren Takt. */
+const RunningFacade = memo(function RunningFacade({ listing, animated }: { listing: Listing; animated: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const { tiles, cols, rows } = buildTiles(listing.floors, listing.units);
+  const viewW = cols * TILE + 4;
+  const viewH = rows * TILE + 4;
+
+  useEffect(() => {
+    const canvas = ref.current!;
+    const ctx = canvas.getContext("2d")!;
+    const colors = PALETTES[listing.palette]!;
+    const scale = Math.max((canvas.getBoundingClientRect().height * Math.min(window.devicePixelRatio || 1, 2)) / viewH, 1);
+    canvas.width = Math.round(viewW * scale);
+    canvas.height = Math.round(viewH * scale);
+    const paidAt = (index: number) => listing.pledgeEnd + 200 + (index / tiles.length) * (PAY_DURATION - 700);
+
+    const draw = (time: number) => {
+      ctx.setTransform(scale, 0, 0, scale, 2 * scale, 2 * scale);
+      ctx.clearRect(-2, -2, viewW, viewH);
+      for (const tile of tiles) {
+        ctx.fillStyle = ghost(listing.palette, tile.kind);
+        ctx.fillRect(tile.col * TILE, tile.row * TILE, tile.w, tile.h);
+      }
+      ctx.lineWidth = 1;
+      tiles.forEach((tile, index) => {
         const x = tile.col * TILE;
         const y = tile.row * TILE;
         const isOwn = index === listing.startCount;
-        const waiting = index < listing.startCount;
-        const fallStyle = {
-          "--fall-from": `${-(y + 30)}px`,
-          "--fall-spin": `${Math.round((spin - 0.5) * 40)}deg`,
-          "--fall-duration": "420ms",
-          animationDelay: `${Math.round(listing.pledges[index]!.at)}ms`,
-        } as CSSProperties;
-        const paidStyle = { animationDelay: `${Math.round(listing.pledgeEnd + 200 + (index / tiles.length) * (PAY_DURATION - 700))}ms` };
-        return (
-          <g key={`${tile.col}-${tile.row}`}>
-            <rect x={x} y={y} width={TILE - 1} height={TILE - 1} rx="1" fill="#cfd5cc" />
-            {waiting || started ? (
-              <rect
-                x={x + 0.5}
-                y={y + 0.5}
-                width={TILE - 2}
-                height={TILE - 2}
-                rx="1"
-                fill="#123a6b"
-                fillOpacity="0.14"
-                stroke={isOwn ? "#a67c00" : "#123a6b"}
-                strokeWidth={isOwn ? 1.6 : 1}
-                className={waiting ? undefined : "tile-fall"}
-                style={waiting ? undefined : fallStyle}
-              />
-            ) : null}
-            {started ? <rect x={x} y={y} width={TILE - 1} height={TILE - 1} rx="1" fill={isOwn ? OWN_TILE : shade} className="pledge-paid" style={paidStyle} /> : null}
-          </g>
-        );
-      })}
-    </svg>
-  );
+        const pledged = index < listing.startCount ? 1 : Math.min(Math.max((time - listing.pledges[index]!.at) / DROP_MS, 0), 1);
+        if (pledged > 0) {
+          const settle = 1 - (1 - pledged) ** 3;
+          const top = y + 0.5 - (1 - settle) * 16;
+          ctx.globalAlpha = settle;
+          ctx.fillStyle = "rgb(18 58 107 / 0.14)";
+          ctx.fillRect(x + 0.5, top, TILE - GROUT - 1, TILE - GROUT - 1);
+          ctx.strokeStyle = isOwn ? OWN_RING : PLEDGE_TILE;
+          ctx.lineWidth = isOwn ? 1.6 : 1;
+          ctx.strokeRect(x + 0.5, top, TILE - GROUT - 1, TILE - GROUT - 1);
+        }
+        const paid = Math.min(Math.max((time - paidAt(index)) / PAID_MS, 0), 1);
+        if (paid > 0) {
+          ctx.globalAlpha = paid;
+          ctx.fillStyle = isOwn ? OWN_TILE : tileFill(colors, tile);
+          ctx.fillRect(x, y, tile.w, tile.h);
+        }
+      });
+      ctx.globalAlpha = 1;
+    };
+
+    if (!animated) {
+      draw(listing.end);
+      return;
+    }
+    let frame = 0;
+    const started = performance.now();
+    const tick = (now: number) => {
+      const time = now - started;
+      draw(time);
+      if (time < listing.end) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [listing, animated, tiles, viewW, viewH]);
+
+  return <canvas ref={ref} width={viewW} height={viewH} className="mosaic" role="img" aria-label={`Fassade von ${listing.name} aus Steinchen, die Zusagen und Zahlungen laufen ein`} />;
 });
 
 function Heart({ filled }: { filled: boolean }) {
@@ -136,7 +173,7 @@ function ListingCard({ listing, hidden }: { listing: Listing; hidden: boolean })
     const started = performance.now();
     const tick = (now: number) => {
       const time = now - started;
-      if (time - last >= 70 || time >= listing.end) {
+      if (time - last >= 100 || time >= listing.end) {
         last = time;
         setElapsed(Math.min(time, listing.end));
       }
@@ -168,7 +205,7 @@ function ListingCard({ listing, hidden }: { listing: Listing; hidden: boolean })
         <p className="listing-day">Tag {day} von {RESERVED_DAYS}</p>
         <p className="listing-badge">{listing.badge}</p>
         <p className="listing-watching"><span aria-hidden="true" />{listing.watching + (started ? count % 7 : 0)} schauen gerade</p>
-        <Facade key={run} listing={listing} started={started} />
+        {started ? <RunningFacade key={run} listing={listing} animated={motionAllowed} /> : <StillFacade listing={listing} />}
       </div>
       <div className="listing-body">
         <h3>{listing.name}</h3>

@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { rng } from "./mosaic";
+import { weave } from "./mosaic";
 
 /** Kleine Bilder aus Steinchen: # ist Vordergrund, o ist das gelbe eigene Steinchen. */
 const ICONS = {
@@ -13,7 +13,7 @@ export function TileIcon({ name }: { name: keyof typeof ICONS }) {
   return (
     <svg viewBox="0 0 60 60" className="tile-icon" aria-hidden="true">
       {ICONS[name].flatMap((line, row) =>
-        [...line].map((cell, col) => (cell === "." ? null : <rect key={`${row}-${col}`} x={col * 10} y={row * 10} width="9" height="9" rx="1" fill={cell === "o" ? "#ffd21f" : "currentColor"} />)),
+        [...line].map((cell, col) => (cell === "." ? null : <rect key={`${row}-${col}`} x={col * 10} y={row * 10} width="9" height="9" fill={cell === "o" ? "#ffd21f" : "currentColor"} />)),
       )}
     </svg>
   );
@@ -50,20 +50,17 @@ const CITIES: Record<string, [number, number]> = {
 };
 
 export function SwissMap({ houses }: { houses: { slug: string; name: string; city: string }[] }) {
-  const random = rng("karte");
-  const cells: { x: number; y: number; delay: number; opacity: number }[] = [];
+  const cells: { x: number; y: number }[] = [];
   for (let row = 0; row < MAP_ROWS; row++) {
     for (let col = 0; col < MAP_COLS; col++) {
       const lon = WEST + ((col + 0.5) * CELL) / LON_SCALE;
       const lat = NORTH - (row + 0.5) * CELL;
-      if (inside(lon, lat)) cells.push({ x: col, y: row, delay: Math.round(col * 22 + random() * 260), opacity: 0.55 + random() * 0.45 });
+      if (inside(lon, lat)) cells.push({ x: col, y: row });
     }
   }
   return (
     <svg viewBox={`0 0 ${MAP_COLS} ${MAP_ROWS}`} className="swiss-map" role="group" aria-label="Schweizer Karte mit den Häusern">
-      {cells.map((cell) => (
-        <rect key={`${cell.x}-${cell.y}`} x={cell.x} y={cell.y} width="0.86" height="0.86" rx="0.08" fill="#ffffff" opacity={cell.opacity} className="map-tile" style={{ animationDelay: `${cell.delay}ms` }} />
-      ))}
+      <path className="map-land" d={cells.map((cell) => `M${cell.x} ${cell.y}h.88v.88h-.88z`).join("")} />
       {houses.map((house, index) => {
         const at = CITIES[house.city];
         if (!at) return null;
@@ -71,7 +68,6 @@ export function SwissMap({ houses }: { houses: { slug: string; name: string; cit
         const y = (NORTH - at[1]) / CELL;
         return (
           <a key={house.slug} href={`/haeuser/${house.slug}`} aria-label={`${house.name}, ${house.city}`} className="map-pin" style={{ "--i": index } as CSSProperties}>
-            <circle cx={x} cy={y} r="1.1" className="map-pin-ring" />
             <circle cx={x} cy={y} r="0.75" className="map-pin-dot" />
             <text x={x} y={y - 1.5} textAnchor="middle" className="map-pin-label">{house.city}</text>
           </a>
@@ -83,12 +79,11 @@ export function SwissMap({ houses }: { houses: { slug: string; name: string; cit
 
 /** Ein Stein entspricht CHF 2'000: So viele braucht es für den Direktkauf und so viele bei uns. */
 export function EntryStack() {
-  const random = rng("einstieg");
   return (
     <figure className="entry" aria-label="Für CHF 100'000 Einstieg braucht es 50 Steine, bei uns einen einzigen.">
       <div className="entry-side">
         <div className="entry-wall" aria-hidden="true">
-          {Array.from({ length: 50 }, (_, index) => <i key={index} className="entry-tile" style={{ animationDelay: `${Math.round(100 + (49 - index) * 26 + random() * 90)}ms` }} />)}
+          {Array.from({ length: 50 }, (_, index) => <i key={index} className="entry-tile" style={{ animationDelay: `${Math.round(120 + (49 - index) * 18)}ms` }} />)}
         </div>
         <p><strong>50 Steine</strong> Direkt kaufen</p>
       </div>
@@ -101,15 +96,16 @@ export function EntryStack() {
   );
 }
 
-const TILE_COLORS = ["#3f8577", "#94403a", "#55779b", "#c99f4a", "#e9e6cf", "#f3f5f1"];
+const TEAM_FACADES = [["#3f8577", "#357668", "#4c9283"], ["#94403a", "#853531", "#a14d45"], ["#55779b", "#4a6b8e", "#6285a8"], ["#c99f4a", "#bb913d", "#d5ad5c"]];
+const TEAM_GRID = 6;
 
-/** Bis Fotos da sind: Initialen auf einem Mosaik, das sich beim Eintritt zusammensetzt. */
-export function TeamTiles({ name, initials }: { name: string; initials: string }) {
-  const random = rng(name);
+/** Bis Fotos da sind: Jede Person hat eine Fassade mit den Initialen als Fenster. */
+export function TeamTiles({ index, initials }: { index: number; initials: string }) {
+  const shades = TEAM_FACADES[index % TEAM_FACADES.length]!;
   return (
     <span className="team-tiles" aria-hidden="true">
-      {Array.from({ length: 36 }, (_, index) => (
-        <i key={index} style={{ background: TILE_COLORS[Math.floor(random() * 9973) % TILE_COLORS.length], animationDelay: `${Math.round(random() * 750)}ms` }} />
+      {Array.from({ length: TEAM_GRID * TEAM_GRID }, (_, cell) => (
+        <i key={cell} style={{ background: weave(shades, cell % TEAM_GRID, Math.floor(cell / TEAM_GRID)) }} />
       ))}
       <b>{initials}</b>
     </span>

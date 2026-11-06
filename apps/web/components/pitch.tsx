@@ -12,7 +12,7 @@ export function FourPs() {
     <Segment id="marketing" title="Unsere Marketingstrategie">
       <div className="ps">
         {FOUR_PS.map((item, index) => (
-          <div key={item.title} className="p-panel" data-in="flip" style={order(index * 2)}>
+          <div key={item.title} className="p-panel" data-in="rise" style={order(index)}>
             <h3>{item.title}</h3>
             {item.lines.map((line) => <p key={line}>{line}</p>)}
           </div>
@@ -27,7 +27,7 @@ export function Market() {
     <Segment id="markt" title="Der Markt ist gross und wächst">
       <div className="market">
         {MARKET.map((item, index) => (
-          <div key={item.value} data-in="pop" style={order(index * 3)}>
+          <div key={item.value} data-in="rise" style={order(index * 2)}>
             <CountUp value={item.value} />
             <p>{item.label}</p>
           </div>
@@ -49,8 +49,8 @@ export function Competition() {
           <div className="cross" role="img" aria-label={`Positionierungskreuz. ${COMPETITORS.map((c) => c.name).join(", ")}. ${BRAND} steht oben rechts: gewähltes Bestandshaus und tiefer Einstieg.`}>
             {COMPETITORS.map((item) => {
               const index = item.own ? flyIn + 2 : next++;
-              const style = { left: `${item.x}%`, top: `${item.y}%`, "--i": index * 2, "--from-x": `${(50 - item.x) * 8}px`, "--from-y": `${(50 - item.y) * 8}px` } as CSSProperties;
-              return <span key={item.name} data-in="land" className={item.own ? "cross-point is-own" : "cross-point"} style={style}>{item.name}</span>;
+              const style = { left: `${item.x}%`, top: `${item.y}%`, "--i": index } as CSSProperties;
+              return <span key={item.name} data-in="fade" className={item.own ? "cross-point is-own" : "cross-point"} style={style}>{item.name}</span>;
             })}
           </div>
           <p className="cross-y cross-y-low">Neubau, Kredit oder kein gewähltes Haus</p>
@@ -58,7 +58,7 @@ export function Competition() {
         </div>
         <div className="competition-text">
           {COMPETITION_TEXT.map((item, index) => (
-            <div key={item.title} data-in="rise" style={order(index * 3 + 2)}>
+            <div key={item.title} data-in="rise" style={order(index + 3)}>
               <h3>{item.title}</h3>
               <p>{item.text}</p>
             </div>
@@ -73,7 +73,7 @@ export function Timeline() {
   return (
     <Segment id="ziele" title="Unsere Ziele für 2027">
       <div className="road" role="img" aria-label="Ein Weg aus zwölf Steinen, ein Stein pro Monat 2027">
-        {Array.from({ length: 12 }, (_, index) => <i key={index} data-in="pop" style={order(index)} className={index < 6 ? "road-first" : "road-second"} />)}
+        {Array.from({ length: 12 }, (_, index) => <i key={index} data-in="fade" style={order(index * 0.5)} className={index < 6 ? "road-first" : "road-second"} />)}
       </div>
       <div className="scroll-x">
         <table className="compare timeline">
@@ -82,7 +82,7 @@ export function Timeline() {
           </thead>
           <tbody>
             {TIMELINE.map((row, index) => (
-              <tr key={row.area} data-in="rise" style={order(index * 2 + 6)}><th scope="row">{row.area}</th><td>{row.first}</td><td>{row.second}</td></tr>
+              <tr key={row.area} data-in="rise" style={order(index + 3)}><th scope="row">{row.area}</th><td>{row.first}</td><td>{row.second}</td></tr>
             ))}
           </tbody>
         </table>
@@ -98,16 +98,16 @@ export function About() {
     <Segment id="ueber-uns" title="Über uns">
       <p className="about-mission" data-in="rise">Wir machen Schweizer Mehrfamilienhäuser für alle investierbar, die heute nur Miete zahlen.</p>
       <ul className="team">
-        {TEAM.map((person) => (
-          <li key={person.name}>
-            <TeamTiles name={person.name} initials={initials(person.name)} />
+        {TEAM.map((person, index) => (
+          <li key={person.name} data-in="rise" style={order(index + 1)}>
+            <TeamTiles index={index} initials={initials(person.name)} />
             <p className="team-name">{person.name}</p>
             {person.role ? <p className="team-role">{person.role}</p> : null}
             {person.career ? <p>{person.career}</p> : null}
           </li>
         ))}
       </ul>
-      <p className="about-contact" data-in="rise" style={order(8)}>
+      <p className="about-contact" data-in="rise" style={order(5)}>
         <strong>{BRAND}</strong><br />
         {CONTACT.affiliation}
         {CONTACT.email ? <><br /><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></> : null}
