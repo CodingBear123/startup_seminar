@@ -1,9 +1,100 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+const waitForHydration = (page: Page) =>
+  page.waitForFunction(() => {
+    const button = document.querySelector(".listing-like");
+    return button !== null && Object.keys(button).some((key) => key.startsWith("__reactProps"));
+  });
 
 test("Startseite zeigt die Häuser", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Mehrfamilienhaus");
-  await expect(page.getByRole("link", { name: /Lindenhof/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Lindenhof/ }).first()).toBeVisible();
+});
+
+test("Klick auf ein Inserat startet die Zusagen, danach fliessen die Zahlungen", async ({ page }) => {
+  await page.goto("/");
+  const listing = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Bergli" }) });
+  const like = listing.getByRole("button", { name: "Ich würde investieren" });
+  await expect(listing.getByText("Tag 1 von 30")).toBeVisible();
+  await expect(listing.locator(".tile-fall")).toHaveCount(0);
+  await waitForHydration(page);
+  await like.click();
+  await expect(listing.getByRole("button", { name: "Du hast zugesagt" })).toBeVisible();
+  await expect(listing.getByText(/^Neu:/)).toBeVisible();
+  await expect(listing.getByText(/Ziel erreicht\. Jetzt/)).toBeVisible({ timeout: 12_000 });
+  await expect(listing.getByText(/Bezahlt an Tag 12, 18 Tage vor Ablauf/)).toBeVisible({ timeout: 8_000 });
+  await expect(page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Sonnmatt" }) }).getByRole("button", { name: "Ich würde investieren" })).toBeVisible();
+  await listing.getByRole("button", { name: "Nochmals abspielen" }).click();
+  await expect(listing.getByText(/Bezahlt an Tag/)).toHaveCount(0);
+});
+
+test("Die Pitch-Abschnitte stehen auf der Startseite", async ({ page }) => {
+  await page.goto("/");
+  for (const name of ["Unsere Marketingstrategie", "Der Markt ist gross und wächst", "Unsere Ziele für 2027", "Über uns"]) {
+    await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+  }
+  await expect(page.getByText("Linus Schmucki")).toBeVisible();
+});
+
+test("Stadt wird Haus, Fenster und Pfeiltasten führen durch die Abschnitte", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+  await waitForHydration(page);
+  const hero = page.locator(".hero");
+  await expect(hero).toHaveAttribute("data-stage", "city");
+  // Der Beobachter meldet erst, wenn die Tastensteuerung bereitsteht.
+  await expect(hero).toHaveClass(/is-active/);
+  const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
+  const topOf = (id: string) =>
+    page.evaluate((target) => Math.round(document.getElementById(target)!.getBoundingClientRect().top + window.scrollY - document.querySelector<HTMLElement>(".site-header")!.offsetHeight), id);
+  const first = await topOf("so-funktioniert");
+  const second = await topOf("inserate");
+
+  await page.keyboard.press("ArrowDown");
+  await expect(hero).toHaveAttribute("data-stage", "house");
+  expect(await scrollY()).toBe(0);
+  await page.waitForTimeout(2200);
+
+  const windows = page.getByRole("navigation", { name: "Abschnitte der Startseite" });
+  await windows.getByRole("link", { name: "So funktioniert es" }).click();
+  await expect.poll(scrollY, { timeout: 4000 }).toBe(first);
+  await expect(page.locator("#so-funktioniert")).toHaveClass(/is-active/);
+
+  await page.keyboard.press("ArrowDown");
+  await expect.poll(scrollY, { timeout: 4000 }).toBe(second);
+  await expect(page.locator(".wipe")).toHaveCount(0);
+  await page.keyboard.press("ArrowUp");
+  await expect.poll(scrollY, { timeout: 4000 }).toBe(first);
+  await expect(page.locator(".wipe")).toHaveCount(0);
+
+  await page.keyboard.press("t");
+  await expect(page.getByText("Übergang: Farbflut")).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await expect.poll(scrollY, { timeout: 4000 }).toBe(second);
+  await expect(page.locator(".wipe")).toHaveCount(0);
+  await page.keyboard.press("t");
+
+  await page.keyboard.press("Escape");
+  await expect.poll(scrollY, { timeout: 4000 }).toBe(0);
+  await expect(hero).toHaveAttribute("data-flying", "false", { timeout: 4000 });
+  await expect(windows.getByRole("link", { name: "Über uns" })).toBeVisible();
+});
+
+test("Herz zählt die Merkliste, Filter blendet Inserate aus, Suche filtert die Häuser", async ({ page }) => {
+  await page.goto("/");
+  await waitForHydration(page);
+  await page.getByRole("button", { name: "Ich würde investieren" }).first().click();
+  await expect(page.locator(".watchlist-count")).toHaveText("1");
+  await page.getByRole("button", { name: "Beliebt" }).click();
+  await expect(page.getByRole("heading", { name: "Kirchgasse" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bergli" })).toBeHidden();
+
+  await page.getByRole("searchbox", { name: /suchen/ }).fill("Biel");
+  await page.getByRole("button", { name: "Suchen" }).click();
+  await expect(page).toHaveURL(/q=Biel/);
+  await expect(page.getByRole("link", { name: /Seevorstadt/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Lindenhof/ })).toHaveCount(0);
 });
 
 test("Ein voll finanziertes Haus lässt sich nicht kaufen", async ({ page }) => {
@@ -19,32 +110,58 @@ test("Kaufen, Miete verdienen, verkaufen und zurücksetzen", async ({ page }) =>
   await page.getByRole("button", { name: "Anteile kaufen" }).click();
 
   await expect(page.getByRole("heading", { name: "Anteile an Lindenhof kaufen" })).toBeVisible();
-  await expect(page.getByLabel(/^Anteile/)).toHaveValue("50");
-  await expect(page.getByRole("row", { name: /Du bezahlst/ })).toContainText("5'100.00");
+  await expect(page.getByLabel(/^Anteile/)).toHaveValue("1");
+  await expect(page.getByRole("row", { name: /Du bezahlst/ })).toContainText("2'040.00");
+  await page.getByLabel(/^Anteile/).fill("5");
+  await expect(page.getByRole("row", { name: /Du bezahlst/ })).toContainText("10'200.00");
   await page.getByLabel("Dein Name auf dem Klingelschild").fill("Testperson");
   await page.getByRole("button", { name: "Anteile kaufen" }).click();
 
   await expect(page).toHaveURL(/\/portfolio/);
-  await expect(page.getByRole("status")).toContainText("50 Anteile an Lindenhof gekauft");
+  const drop = page.getByRole("dialog", { name: /Zahlung eingegangen: 5 Anteile an Lindenhof/ });
+  await expect(drop).toBeVisible();
+  await expect(drop.getByText("1'500'000.00 bezahlt")).toBeVisible();
+  await drop.getByRole("button", { name: "Weiter zum Portfolio" }).click();
+  await expect(drop).toHaveCount(0);
+  await expect(page).toHaveURL("/portfolio");
+  await expect(page.getByRole("status")).toContainText("5 Anteile an Lindenhof gekauft");
   await expect(page.getByTestId("earned")).toHaveText("CHF 0.00");
 
   await page.getByRole("button", { name: "1 Monat vorspulen" }).click();
-  await expect(page.getByTestId("earned")).toHaveText("CHF 19.92");
+  await expect(page.getByTestId("earned")).toHaveText("CHF 39.83");
   await page.getByRole("button", { name: "1 Monat vorspulen" }).click();
-  await expect(page.getByTestId("earned")).toHaveText("CHF 39.84");
+  await expect(page.getByTestId("earned")).toHaveText("CHF 79.66");
 
   await page.goto("/haeuser/lindenhof");
   await expect(page.getByText("Testperson (du)")).toBeVisible();
 
   await page.goto("/portfolio/lindenhof/verkaufen");
-  await page.getByLabel(/^Anteile/).fill("10");
-  await expect(page.getByRole("row", { name: /Du erhältst/ })).toContainText("990.00");
+  await page.getByLabel(/^Anteile/).fill("2");
+  await expect(page.getByRole("row", { name: /Du erhältst/ })).toContainText("3'960.00");
   await page.getByRole("button", { name: "Anteile verkaufen" }).click();
-  await expect(page.getByRole("status")).toContainText("10 Anteile an Lindenhof verkauft");
-  await expect(page.getByTestId("earned")).toHaveText("CHF 39.84");
+  await expect(page.getByRole("status")).toContainText("2 Anteile an Lindenhof verkauft");
+  await expect(page.getByTestId("earned")).toHaveText("CHF 79.66");
 
   await page.getByRole("button", { name: "Demo zurücksetzen" }).click();
   await expect(page).toHaveURL("/");
   await page.goto("/portfolio");
   await expect(page.getByText("Du besitzt noch keine Anteile.")).toBeVisible();
+});
+
+test("Ohne Bewegung bleibt das Haus sichtbar und der Kauf läuft ohne Zwischenbild", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/haeuser/lindenhof/kaufen");
+  await page.getByLabel(/^Anteile/).fill("5");
+  await page.getByLabel("Dein Name auf dem Klingelschild").fill("Testperson");
+  await page.getByRole("button", { name: "Anteile kaufen" }).click();
+
+  await expect(page.getByRole("status")).toContainText("5 Anteile an Lindenhof gekauft");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Demo zurücksetzen" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(page.locator(".tile-fall").first()).toHaveCSS("animation-name", "none");
+  await waitForHydration(page);
+  await page.getByRole("button", { name: "Ich würde investieren" }).first().click();
+  await expect(page.getByText(/Bezahlt an Tag/)).toBeVisible();
 });

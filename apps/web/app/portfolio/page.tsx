@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { earnsRent, formatMoney, monthlyEarningsMinor, parseShares, payoutAfterWithholding } from "@seminar/domain";
 import { Doorbell, HouseMosaic } from "@/components/house";
+import { PaymentDrop } from "@/components/payment-drop";
 import { advanceMonthAction, resetAction } from "@/lib/actions";
 import { getInvestor, listHoldings } from "@/lib/store";
 
@@ -26,6 +27,7 @@ export default async function PortfolioPage({ searchParams }: Props) {
 
   return (
     <main className="page">
+      {bought && bought.shares > 0 ? <PaymentDrop property={bought.property} shares={shares!} ownShares={bought.shares} /> : null}
       <h1>Portfolio</h1>
       {bought ? (
         <p className="callout" role="status">
@@ -55,7 +57,7 @@ export default async function PortfolioPage({ searchParams }: Props) {
           <ul className="holdings">
             {rows.map(({ property, shares: count, earnedMinor }) => (
               <li key={property.id} className="holding">
-                <HouseMosaic property={property} ownShares={count} highlightOwn={property.slug === gekauft} className="mosaic-holding" />
+                <HouseMosaic property={property} ownShares={count} className="mosaic-holding" />
                 <div className="holding-main">
                   <h2><Link href={`/haeuser/${property.slug}`}>{property.name}</Link></h2>
                   <table className="sums">

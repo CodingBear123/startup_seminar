@@ -1,7 +1,9 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { distributionYieldBp, formatMoney, formatPercent, fundingStatus, type FundingStatus } from "@seminar/domain";
 import type { Property } from "@/lib/store";
-import { Mosaic } from "./mosaic";
+import { FallOnView } from "./fall-on-view";
+import { Mosaic, fallPlan, filledTiles } from "./mosaic";
 
 const STATUS_TEXT: Record<FundingStatus, string> = {
   collecting: "Sammelt bis zum Mindestziel",
@@ -24,14 +26,16 @@ export function minimumPercent(property: Property): string {
 export function HouseMosaic({
   property,
   ownShares,
-  animate,
-  highlightOwn,
+  fall,
+  fallFromShares,
+  fallDelay,
   className,
 }: {
   property: Property;
   ownShares?: number;
-  animate?: boolean;
-  highlightOwn?: boolean;
+  fall?: boolean;
+  fallFromShares?: number;
+  fallDelay?: number;
   className?: string;
 }) {
   const own = ownShares ? `, davon ${ownShares} deine eigenen Anteile` : "";
@@ -45,11 +49,39 @@ export function HouseMosaic({
       sharesMinimum={property.sharesMinimum}
       sharesOffered={property.sharesOffered}
       ownShares={ownShares}
-      animate={animate}
-      highlightOwn={highlightOwn}
+      fall={fall}
+      fallFromShares={fallFromShares}
+      fallDelay={fallDelay}
       className={className}
       label={`Fassade von ${property.name} aus Steinchen: ${fundedPercent(property)} finanziert, Mindestziel ${minimumPercent(property)}${own}`}
     />
+  );
+}
+
+/** Das Haus baut sich aus den bezahlten Steinchen auf, sobald es im Bild ist. Die Zahl läuft im gleichen Takt mit. */
+export function FallingHouse({
+  property,
+  ownShares,
+  fallDelay = 0,
+  showCount = false,
+  className,
+}: {
+  property: Property;
+  ownShares?: number;
+  fallDelay?: number;
+  showCount?: boolean;
+  className?: string;
+}) {
+  const percent = Math.round((property.sharesSold / property.sharesOffered) * 100);
+  const plan = fallPlan(filledTiles(property.floors, property.unitsPerFloor, property.sharesSold, property.sharesOffered));
+  const countStyle = { "--count-to": percent, "--count-duration": `${plan.total}ms`, animationDelay: `${fallDelay}ms` } as CSSProperties;
+  return (
+    <FallOnView>
+      {showCount ? (
+        <p className="fall-count" aria-hidden="true"><span style={countStyle} /> bezahlt</p>
+      ) : null}
+      <HouseMosaic property={property} ownShares={ownShares} fall fallDelay={fallDelay} className={className} />
+    </FallOnView>
   );
 }
 
@@ -57,10 +89,10 @@ export function HouseMosaic({
 export function Street({ properties }: { properties: Property[] }) {
   return (
     <ul className="street">
-      {properties.map((property) => (
+      {properties.map((property, index) => (
         <li key={property.id}>
           <Link href={`/haeuser/${property.slug}`} className="street-house">
-            <HouseMosaic property={property} className="mosaic-street" />
+            <FallingHouse property={property} fallDelay={index * 220} className="mosaic-street" />
             <span className="street-name">{property.name}</span>
             <span className="street-city">{property.postalCode} {property.city}</span>
             <dl className="facts">

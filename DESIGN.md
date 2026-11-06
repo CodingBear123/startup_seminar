@@ -8,28 +8,37 @@ Privatpersonen ohne Immobilienerfahrung kaufen Anteile an einzelnen Schweizer Me
 
 ## Gestaltungsidee
 
-Eine Tessera ist ein Steinchen eines Mosaiks. Deshalb besteht jedes Haus aus Steinchen, und die Fassade ist zugleich der Finanzierungsbalken: Verkaufte Anteile färben das Haus von unten nach oben ein, eine gestrichelte Linie markiert das Mindestziel, eigene Anteile sind gelb. Auf der Übersicht stehen die Häuser wie in einer Strasse auf einer Grundlinie.
+Eine Tessera ist ein Steinchen eines Mosaiks. Für den Pitch sorgen die Übergänge für die Aufmerksamkeit, und jede Transformation startet auf einen Tastendruck oder Klick. Die Farben bleiben ruhig: die Fassaden der Häuser, Verputz und Emailblau.
 
-Das Mosaik ist das einzige auffällige Element, alles andere bleibt ruhig. Das Klingelschild aus Messing ist der einzige weitere Akzent. Keine Karten mit Schatten, keine Verläufe ausser auf dem Messing.
+**Startscreen.** Eine Stadt aus den Fassaden der Häuser steht über die ganze Breite. Auf Pfeil runter oder den Knopf fliegen die Steine zu einem einzigen Haus zusammen. Jedes der neun Fenster führt in einen Abschnitt und hat dessen Farbe, die Tür führt zum Marktplatz.
+
+**Fensterflug.** Beim Klick auf ein Fenster (oder Pfeil runter ins erste Fenster) zoomt die Kamera hinein, das Fenster wird zur Fläche, und die Fläche ist der nächste Abschnitt. Zurück zum Startscreen fliegt sie wieder hinaus.
+
+**Mosaik-Übergang.** Zwischen den übrigen Abschnitten klappt eine Welle aus Steinen in der Zielfarbe über den Bildschirm und wieder weg. Die Taste T wechselt zur Farbflut, der Reserve, falls ein Beamer ruckelt.
+
+**Steinchen als Bedeutung.** In den Inseraten und auf Häusern sind ausgefüllte Steinchen weiterhin Zahlungen und umrandete Zusagen. Im Kostenvergleich steht ein Stein für CHF 2'000. Gelb gehört nur dem Eigenen. Auf dem Startscreen, in Übergängen und bei den Team-Bildern sind Steinchen Dekoration.
+
+Zusagen sind noch kein Geld. Auf der Startseite stehen drei simulierte Inserate. Ein Klick auf das Herz «Ich würde investieren» löst die Welle der Zusagen aus: Jede Zusage ist ein umrandetes Steinchen, ausgefüllt wird es erst mit der Zahlung. Die eigene Zusage ist gelb umrandet und wird gelb, sobald sie bezahlt ist.
+
+**Marktplatz.** Kopfzeile mit Suche nach Ort oder PLZ, Merkliste und Filter. Abzeichen, Besucherzahlen, Investoren-Kürzel und das Laufband sind erfunden und deshalb als Simulation beschriftet.
 
 ## Farben
 
-Alle Werte stehen als CSS-Variablen in `apps/web/app/globals.css`. Status wird nie nur über Farbe vermittelt, sondern immer auch mit Text.
+Alle Werte stehen als CSS-Variablen in `apps/web/app/globals.css`, die Farben der Abschnitte in `CHAPTERS` in `apps/web/lib/pitch.ts`. Status wird nie nur über Farbe vermittelt, sondern immer auch mit Text.
 
 | Name | Wert | Einsatz |
 |---|---|---|
-| Verputz | `#f3f5f1` | Hintergrund |
-| Mörtel | `#dfe3dc` | Linien, ruhige Flächen |
-| Tinte | `#16202b` | Text |
-| Emaille | `#123a6b` | Knöpfe, Flächen, angelehnt an Hausnummernschilder |
-| Messing | `#c2a868` | Klingelschild |
-| Eigenes Steinchen | `#ffd21f` | Nur für eigene Anteile |
+| Tinte | `#16202b` | Text auf hellen Flächen |
+| Emailblau | `#123a6b` | Abschnitte im Wechsel, Knöpfe |
+| Verputz | `#f3f5f1` | Hintergrund, Abschnitte im Wechsel |
+| Messing | `#c2a868` | Abzeichen, Kartenpunkte, die eigene Marke im Wettbewerb |
+| Eigenes Steinchen | `#ffd21f` | Nur für Eigenes |
 
-Die Farben der Fassaden stehen in `apps/web/components/mosaic.tsx`.
+Die Abschnitte wechseln zwischen Verputz und Emailblau, jeweils mit einer Textfarbe mit mindestens 4.5:1 Kontrast. Die Farben der Fassaden stehen in `apps/web/components/mosaic.tsx`.
 
 ## Schrift
 
-Overpass für alles, eine Signaletik-Schrift, die zu Schildern passt. Titel in Gewicht 800. Beträge und Daten nutzen Ziffern gleicher Breite (`tabular-nums`) und stehen in Tabellen rechtsbündig. Zeilen im Fliesstext bleiben unter 75 Zeichen.
+Unbounded für Titel und grosse Zahlen, Overpass für Fliesstext und Bedienelemente. Beträge und Daten nutzen Ziffern gleicher Breite (`tabular-nums`). Zeilen im Fliesstext bleiben unter 75 Zeichen.
 
 ## Sprache
 
@@ -37,7 +46,7 @@ Overpass für alles, eine Signaletik-Schrift, die zu Schildern passt. Titel in G
 - Schaltflächen nennen die Aktion, und das Ergebnis heisst gleich.
 - Fehlermeldungen sagen, was passiert ist und wie es weitergeht. Sie entschuldigen sich nicht.
 - «Verdient» heisst nicht «ausbezahlt». Die Oberfläche trennt beides, weil die Dividende nur einmal im Jahr fliesst.
-- Jede Seite zeigt, dass es eine Demo mit erfundenen Zahlen ist.
+- Für die Präsentation gibt es keinen Demo-Balken mehr. Wird die Seite öffentlich, muss wieder sichtbar sein, dass Häuser und Zahlen erfunden sind und kein echtes Geld fliesst.
 
 ## Barrierefreiheit
 
@@ -46,7 +55,7 @@ Overpass für alles, eine Signaletik-Schrift, die zu Schildern passt. Titel in G
 - Alles funktioniert mit Tastatur, und Formulare funktionieren auch ohne JavaScript, soweit möglich.
 - Nutzbar ab 360 px Breite, ohne seitliches Scrollen der Seite.
 - Das Mosaik hat eine Textbeschreibung, und der Finanzierungsstand steht immer auch als Text daneben.
-- Die Einblendung des Mosaiks entfällt bei `prefers-reduced-motion`.
+- Bei `prefers-reduced-motion` entfallen Stadt, Fensterflug, Übergänge, Eintritte, Laufband, der Fall der Steinchen, die Simulation der Zusagen und das Zwischenbild nach dem Kauf. Ohne JavaScript stehen das Haus und die Fenster als Links im Endzustand.
 
 ## Noch offen
 

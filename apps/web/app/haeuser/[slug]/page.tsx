@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MANAGEMENT_FEE_BP, distributionBreakdown, distributionYieldBp, earnsRent, formatMoney, formatPercent, sharesAvailable, totalShares } from "@seminar/domain";
 import { Calculator } from "@/components/calculator";
-import { Doorbell, HouseMosaic, fundedPercent, minimumPercent, statusText } from "@/components/house";
+import { Doorbell, FallingHouse, fundedPercent, minimumPercent, statusText } from "@/components/house";
 import { getInvestor, getProperty, getSharesHeld } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +22,7 @@ export default async function HousePage({ params }: Props) {
   const [ownShares, investor] = await Promise.all([getSharesHeld(property.id), getInvestor()]);
   const available = sharesAvailable(property);
   const breakdown = distributionBreakdown(property);
-  const maxShares = Math.min(available, 200);
+  const maxShares = Math.min(available, 50);
   const chf = (minor: number) => formatMoney(minor, "CHF");
 
   return (
@@ -30,7 +30,7 @@ export default async function HousePage({ params }: Props) {
       <p className="back"><Link href="/haeuser">Alle Häuser</Link></p>
       <div className="house-layout">
         <div className="house-visual">
-          <HouseMosaic property={property} ownShares={ownShares} className="mosaic-detail" />
+          <FallingHouse property={property} ownShares={ownShares} showCount className="mosaic-detail" />
           <p className="note">
             {fundedPercent(property)} finanziert, Mindestziel {minimumPercent(property)} (gestrichelte Linie).
             {ownShares > 0 ? " Dein Steinchen leuchtet gelb." : ""} {statusText(property)}.
@@ -45,7 +45,7 @@ export default async function HousePage({ params }: Props) {
           <p className="yield"><strong>{formatPercent(distributionYieldBp(property))}</strong> Ausschüttung pro Jahr, vor Steuern</p>
 
           {available > 0 ? (
-            <Calculator slug={property.slug} house={property} maxShares={maxShares} startShares={Math.min(50, maxShares)} />
+            <Calculator slug={property.slug} house={property} maxShares={maxShares} startShares={1} />
           ) : (
             <p className="callout">Alle Anteile sind verkauft. <Link href="/haeuser">Andere Häuser ansehen</Link></p>
           )}

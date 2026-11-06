@@ -13,6 +13,7 @@
     "dev": "npm run dev -w @seminar/web",
     "build": "npm run build -w @seminar/web",
     "start": "npm run start -w @seminar/web",
+    "present": "bash scripts/present.sh",
     "lint": "npm run lint -w @seminar/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",

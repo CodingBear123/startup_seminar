@@ -1,8 +1,8 @@
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 
 type TileKind = "wall" | "window" | "roof" | "door";
 
-const PALETTES: Record<string, Record<TileKind, string[]>> = {
+export const PALETTES: Record<string, Record<TileKind, string[]>> = {
   verdigris: {
     wall: ["#3F8577", "#357668", "#4C9283"],
     window: ["#E9E6CF", "#DDDAC0"],
@@ -32,14 +32,14 @@ const PALETTES: Record<string, Record<TileKind, string[]>> = {
 const EMPTY: Record<TileKind, string> = { wall: "#D5D9D1", window: "#BFC5BD", roof: "#AEB5AE", door: "#AEB5AE" };
 const OWN = "#FFD21F";
 
-const TILE = 10;
+export const TILE = 10;
 const WINDOW_SIZE = 3;
 const WINDOW_GAP = 2;
 const FLOOR_ROWS = WINDOW_SIZE + WINDOW_GAP;
 const ROOF_ROWS = 4;
 const ROOF_SLOPE = 2;
 
-function rng(seed: string) {
+export function rng(seed: string) {
   let h = 2166136261;
   for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return () => {
@@ -55,7 +55,7 @@ interface Tile {
 }
 
 /** Baut die Fassade aus Steinchen, von unten nach oben sortiert: In dieser Reihenfolge füllt sich das Haus. */
-function buildTiles(floors: number, unitsPerFloor: number) {
+export function buildTiles(floors: number, unitsPerFloor: number) {
   const cols = unitsPerFloor * (WINDOW_SIZE + WINDOW_GAP) + WINDOW_GAP;
   const wallRows = floors * FLOOR_ROWS + WINDOW_GAP;
   const rows = ROOF_ROWS + wallRows;
@@ -82,6 +82,24 @@ function buildTiles(floors: number, unitsPerFloor: number) {
   return { tiles, cols, rows };
 }
 
+/** Wie viele Steinchen bei diesem Stand farbig sind. Jedes Steinchen steht für bezahlte Anteile. */
+export function filledTiles(floors: number, unitsPerFloor: number, shares: number, sharesOffered: number): number {
+  const total = buildTiles(floors, unitsPerFloor).tiles.length;
+  return shares > 0 ? Math.max(1, Math.round((shares / sharesOffered) * total)) : 0;
+}
+
+/** Anteile, für die ein Steinchen steht. */
+export function sharesPerTile(floors: number, unitsPerFloor: number, sharesOffered: number): number {
+  return Math.max(1, Math.round(sharesOffered / buildTiles(floors, unitsPerFloor).tiles.length));
+}
+
+/** Zeitplan des Falls in Millisekunden: Wenige Steinchen fallen einzeln und schwer, viele als Schauer. */
+export function fallPlan(count: number) {
+  const duration = count <= 8 ? 1000 : 640;
+  const spread = count <= 8 ? Math.max(0, count - 1) * 260 : Math.min(1800, count * 14);
+  return { duration, spread, landing: spread + duration * 0.68, total: spread + duration };
+}
+
 export function Mosaic({
   seed,
   floors,
@@ -91,8 +109,9 @@ export function Mosaic({
   sharesMinimum,
   sharesOffered,
   ownShares = 0,
-  animate = false,
-  highlightOwn = false,
+  fall = false,
+  fallFromShares,
+  fallDelay = 0,
   className,
   label,
 }: {
@@ -104,8 +123,11 @@ export function Mosaic({
   sharesMinimum: number;
   sharesOffered: number;
   ownShares?: number;
-  animate?: boolean;
-  highlightOwn?: boolean;
+  /** Lässt die bezahlten Steinchen von oben auf den Stapel fallen. Unbezahlte Felder bleiben leer. */
+  fall?: boolean;
+  /** Stand vor einer neuen Zahlung: Nur die Steinchen darüber fallen. */
+  fallFromShares?: number;
+  fallDelay?: number;
   className?: string;
   label: string;
 }) {
@@ -114,7 +136,14 @@ export function Mosaic({
   const random = rng(seed);
   const total = tiles.length;
   const filled = sharesSold > 0 ? Math.max(1, Math.round((sharesSold / sharesOffered) * total)) : 0;
-  const own = ownShares > 0 ? Math.min(filled, Math.max(1, Math.round((ownShares / sharesOffered) * total))) : 0;
+  const fallStart = fallFromShares === undefined
+    ? 0
+    : Math.max(0, Math.min(filled - 1, fallFromShares > 0 ? Math.max(1, Math.round((fallFromShares / sharesOffered) * total)) : 0));
+  const fallCount = fall ? filled - fallStart : 0;
+  const plan = fallPlan(fallCount);
+  const isPayment = fallFromShares !== undefined;
+  const ownBase = ownShares > 0 ? Math.min(filled, Math.max(1, Math.round((ownShares / sharesOffered) * total))) : 0;
+  const own = isPayment ? Math.max(ownBase, fallCount) : ownBase;
   const minimumTile = tiles[Math.min(total - 1, Math.ceil((sharesMinimum / sharesOffered) * total) - 1)]!;
   const showMinimum = sharesMinimum < sharesOffered;
 
@@ -125,7 +154,7 @@ export function Mosaic({
       viewBox={`-2 -2 ${cols * TILE + 4} ${rows * TILE + 4}`}
       role="img"
       aria-label={label}
-      className={["mosaic", animate ? "mosaic-animate" : "", className ?? ""].join(" ")}
+      className={["mosaic", className ?? ""].join(" ").trim()}
       style={style}
     >
       {tiles.map((tile, index) => {
@@ -136,21 +165,53 @@ export function Mosaic({
         const jitterX = (random() - 0.5) * 0.9;
         const jitterY = (random() - 0.5) * 0.9;
         const size = TILE - 1 + (random() - 0.5) * 0.5;
+        const fallJitter = random();
+        const fallSpin = random();
         const fill = isOwn ? OWN : isFilled ? shade : EMPTY[tile.kind];
+        const x = (tile.col * TILE + jitterX).toFixed(2);
+        const y = (tile.row * TILE + jitterY).toFixed(2);
+        const side = size.toFixed(2);
+        const falls = fall && isFilled && index >= fallStart;
+        const order = fallCount > 1 ? (index - fallStart) / (fallCount - 1) : 0;
+        const fallStyle = falls
+          ? ({
+              "--fall-from": `${-(tile.row * TILE + (isPayment ? 170 : 110))}px`,
+              "--fall-spin": `${Math.round((fallSpin - 0.5) * (isPayment ? 70 : 34))}deg`,
+              "--fall-scale": isPayment ? 3.2 : 1,
+              "--fall-duration": `${plan.duration}ms`,
+              animationDelay: `${Math.round(fallDelay + order * plan.spread + (fallCount > 8 ? fallJitter * 90 : 0))}ms`,
+            } as CSSProperties)
+          : undefined;
         return (
-          <rect
-            key={`${tile.col}-${tile.row}`}
-            x={(tile.col * TILE + jitterX).toFixed(2)}
-            y={(tile.row * TILE + jitterY).toFixed(2)}
-            width={size.toFixed(2)}
-            height={size.toFixed(2)}
-            rx="1"
-            fill={fill}
-            stroke={isOwn ? "#16202B" : undefined}
-            strokeWidth={isOwn ? 1.2 : undefined}
-            className={isOwn && highlightOwn ? "tile-own-new" : undefined}
-            style={animate ? { animationDelay: `${Math.round(index * (1100 / total))}ms` } : undefined}
-          />
+          <Fragment key={`${tile.col}-${tile.row}`}>
+            {falls ? <rect x={x} y={y} width={side} height={side} rx="1" fill={EMPTY[tile.kind]} /> : null}
+            <rect
+              x={x}
+              y={y}
+              width={side}
+              height={side}
+              rx="1"
+              fill={fill}
+              stroke={isOwn ? "#16202B" : undefined}
+              strokeWidth={isOwn ? 1.2 : undefined}
+              className={falls ? "tile-fall" : undefined}
+              style={fallStyle}
+            />
+            {falls && isPayment && fallCount <= 8 ? (
+              <rect
+                x={x}
+                y={y}
+                width={side}
+                height={side}
+                rx="1"
+                fill="none"
+                stroke={OWN}
+                strokeWidth="1.5"
+                className="tile-ring"
+                style={{ animationDelay: `${Math.round(fallDelay + order * plan.spread + plan.duration * 0.68)}ms` }}
+              />
+            ) : null}
+          </Fragment>
         );
       })}
       {showMinimum ? (
