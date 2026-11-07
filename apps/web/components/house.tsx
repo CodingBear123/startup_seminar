@@ -15,6 +15,16 @@ export function statusText(property: Property): string {
   return STATUS_TEXT[fundingStatus(property)];
 }
 
+/** Bestand mit Baujahr, Neubau mit dem Jahr des Bezugs. */
+export function ageText(property: Property): string {
+  return property.kind === "neubau" ? `Neubau, Bezug ${property.builtYear}` : `Baujahr ${property.builtYear}`;
+}
+
+/** Kurzstatus unter dem Haus: Beim Neubau zählt der Bezug. */
+export function streetStatus(property: Property): string {
+  return property.kind === "neubau" ? `Neubau, Bezug ${property.builtYear}` : statusText(property);
+}
+
 export function fundedPercent(property: Property): string {
   return formatPercent(Math.floor((property.sharesSold / property.sharesOffered) * 10_000), 0);
 }
@@ -99,7 +109,7 @@ export function Street({ properties }: { properties: Property[] }) {
               <div><dt>Pro Anteil</dt><dd>{formatMoney(property.sharePriceMinor, "CHF")}</dd></div>
               <div><dt>Finanziert</dt><dd>{fundedPercent(property)}</dd></div>
             </dl>
-            <span className="street-status">{statusText(property)}</span>
+            <span className="street-status">{streetStatus(property)}</span>
           </Link>
         </li>
       ))}

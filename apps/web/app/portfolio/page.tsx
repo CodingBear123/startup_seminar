@@ -1,25 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { earnsRent, formatMoney, monthlyEarningsMinor, parseShares, payoutAfterWithholding } from "@seminar/domain";
+import { SIMULATION_START_YEAR, annualEarningsMinor, earnsRent, formatMoney, parseShares, payoutAfterWithholding, rentStarted } from "@seminar/domain";
 import { Doorbell, HouseMosaic } from "@/components/house";
 import { PaymentDrop } from "@/components/payment-drop";
-import { advanceMonthAction, resetAction } from "@/lib/actions";
-import { getInvestor, listHoldings } from "@/lib/store";
+import { advanceYearAction, resetAction, stopSavingsAction } from "@/lib/actions";
+import { getInvestor, listHoldings, listProperties } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Portfolio" };
 
-type Props = { searchParams: Promise<{ gekauft?: string; verkauft?: string; anteile?: string }> };
+type Props = { searchParams: Promise<{ gekauft?: string; verkauft?: string; anteile?: string; jahr?: string; miete?: string; gespart?: string; ziel?: string; bezug?: string; sparplan?: string }> };
 
 const chf = (minor: number) => formatMoney(minor, "CHF");
 
 export default async function PortfolioPage({ searchParams }: Props) {
-  const { gekauft, verkauft, anteile } = await searchParams;
-  const [investor, rows] = await Promise.all([getInvestor(), listHoldings()]);
+  const { gekauft, verkauft, anteile, jahr, miete, gespart, ziel, bezug, sparplan } = await searchParams;
+  const [investor, rows, properties] = await Promise.all([getInvestor(), listHoldings(), listProperties()]);
   const held = rows.filter((row) => row.shares > 0);
   const earned = rows.reduce((sum, row) => sum + row.earnedMinor, 0);
   const payout = payoutAfterWithholding(earned);
-  const monthly = held.reduce((sum, row) => sum + (earnsRent(row.property) ? monthlyEarningsMinor(row.shares, row.property) : 0), 0);
+  const months = investor.simulatedMonths;
+  const year = SIMULATION_START_YEAR + Math.floor(months / 12);
+  const yearly = held.reduce((sum, row) => sum + (earnsRent(row.property) && rentStarted(row.property, months) ? annualEarningsMinor(row.shares, row.property) : 0), 0);
+  const plan = investor.savingsPropertyId ? properties.find((property) => property.id === investor.savingsPropertyId) : undefined;
+  const yearEarned = jahr ? Number(miete) || 0 : 0;
+  const yearSaved = jahr ? Number(gespart) || 0 : 0;
 
   const shares = typeof anteile === "string" ? parseShares(anteile) : null;
   const bought = shares ? rows.find((row) => row.property.slug === gekauft) : undefined;
@@ -34,9 +39,18 @@ export default async function PortfolioPage({ searchParams }: Props) {
           {shares} {shares === 1 ? "Anteil" : "Anteile"} an {bought.property.name} gekauft. {investor.displayName} steht jetzt auf dem Klingelschild.
         </p>
       ) : null}
+      {jahr ? (
+        <p className="callout" role="status">
+          Ein Jahr später, Anfang {year}: {chf(yearEarned)} Miete verdient.
+          {yearSaved > 0 ? ` Dein Sparplan hat ${yearSaved} ${yearSaved === 1 ? "Anteil" : "Anteile"} dazugekauft.` : ""}
+          {ziel ? ` ${ziel} hat das Mindestziel erreicht.` : ""}
+          {bezug ? ` ${bezug} ist bezogen und schüttet jetzt aus.` : ""}
+        </p>
+      ) : null}
+      {sparplan && plan ? <p className="callout" role="status">Sparplan gestartet: {chf(investor.savingsMonthlyMinor)} pro Monat für {plan.name}.</p> : null}
       {sold ? <p className="callout" role="status">{shares} {shares === 1 ? "Anteil" : "Anteile"} an {sold.property.name} verkauft.</p> : null}
 
-      {rows.length === 0 ? (
+      {rows.length === 0 && !investor.savingsPropertyId ? (
         <section className="empty">
           <p>Du besitzt noch keine Anteile. Wähle ein Haus, dann erscheint es hier mit deiner verdienten Miete.</p>
           <Link href="/haeuser" className="button">Häuser ansehen</Link>
@@ -45,13 +59,20 @@ export default async function PortfolioPage({ searchParams }: Props) {
         <>
           <section className="earned">
             <div>
-              <p className="earned-label">Verdiente Miete nach {investor.simulatedMonths} {investor.simulatedMonths === 1 ? "Monat" : "Monaten"}</p>
+              <p className="earned-label">Verdiente Miete bis Anfang {year}</p>
               <p className="earned-amount" data-testid="earned">{chf(earned)}</p>
-              <p className="note">{chf(monthly)} kommen pro Monat dazu.</p>
+              <p className="note">{yearly > 0 ? `${chf(yearly)} kommen pro Jahr dazu.` : "Die Miete fliesst, sobald dein Haus finanziert oder bezogen ist."}</p>
+              {plan ? (
+                <p className="note">
+                  Sparplan: {chf(investor.savingsMonthlyMinor)} pro Monat für {plan.name}.{" "}
+                  <button type="submit" form="stop-savings" className="link-button">Sparplan beenden</button>
+                </p>
+              ) : null}
             </div>
-            <form action={advanceMonthAction}>
-              <button type="submit" className="button">1 Monat vorspulen</button>
+            <form action={advanceYearAction}>
+              <button type="submit" className="button">Ein Jahr vorspulen</button>
             </form>
+            <form action={stopSavingsAction} id="stop-savings" hidden />
           </section>
 
           <ul className="holdings">

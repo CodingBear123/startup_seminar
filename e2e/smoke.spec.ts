@@ -139,36 +139,35 @@ test("Kaufen, Miete verdienen, verkaufen und zurücksetzen", async ({ page }) =>
 
   await expect(page.getByRole("heading", { name: "Anteile an Lindenhof kaufen" })).toBeVisible();
   await expect(page.getByLabel(/^Anteile/)).toHaveValue("1");
-  await expect(page.getByRole("row", { name: /Du bezahlst/ })).toContainText("2'040.00");
+  await expect(page.getByRole("row", { name: /Du bezahlst/ })).toContainText("101.50");
   await page.getByLabel(/^Anteile/).fill("5");
-  await expect(page.getByRole("row", { name: /Du bezahlst/ })).toContainText("10'200.00");
+  await expect(page.getByRole("row", { name: /Du bezahlst/ })).toContainText("507.50");
   await page.getByLabel("Dein Name auf dem Klingelschild").fill("Testperson");
   await page.getByRole("button", { name: "Anteile kaufen" }).click();
 
   await expect(page).toHaveURL(/\/portfolio/);
   const drop = page.getByRole("dialog", { name: /Zahlung eingegangen: 5 Anteile an Lindenhof/ });
   await expect(drop).toBeVisible();
-  await expect(drop.getByText("1'500'000.00 bezahlt")).toBeVisible();
+  await expect(drop.getByText("1'750'000.00 bezahlt")).toBeVisible();
   await drop.getByRole("button", { name: "Weiter zum Portfolio" }).click();
   await expect(drop).toHaveCount(0);
   await expect(page).toHaveURL("/portfolio");
   await expect(page.getByRole("status")).toContainText("5 Anteile an Lindenhof gekauft");
   await expect(page.getByTestId("earned")).toHaveText("CHF 0.00");
 
-  await page.getByRole("button", { name: "1 Monat vorspulen" }).click();
-  await expect(page.getByTestId("earned")).toHaveText("CHF 39.83");
-  await page.getByRole("button", { name: "1 Monat vorspulen" }).click();
-  await expect(page.getByTestId("earned")).toHaveText("CHF 79.66");
+  await page.getByRole("button", { name: "Ein Jahr vorspulen" }).click();
+  await expect(page.getByRole("status")).toContainText("Ein Jahr später, Anfang 2028");
+  await expect(page.getByTestId("earned")).toHaveText("CHF 12.99");
 
   await page.goto("/haeuser/lindenhof");
   await expect(page.getByText("Testperson (du)")).toBeVisible();
 
   await page.goto("/portfolio/lindenhof/verkaufen");
   await page.getByLabel(/^Anteile/).fill("2");
-  await expect(page.getByRole("row", { name: /Du erhältst/ })).toContainText("3'960.00");
+  await expect(page.getByRole("row", { name: /Du erhältst/ })).toContainText("199.00");
   await page.getByRole("button", { name: "Anteile verkaufen" }).click();
   await expect(page.getByRole("status")).toContainText("2 Anteile an Lindenhof verkauft");
-  await expect(page.getByTestId("earned")).toHaveText("CHF 79.66");
+  await expect(page.getByTestId("earned")).toHaveText("CHF 12.99");
 
   await page.getByRole("button", { name: "Demo zurücksetzen" }).click();
   await expect(page).toHaveURL("/");
@@ -192,4 +191,19 @@ test("Ohne Bewegung bleibt das Haus sichtbar und der Kauf läuft ohne Zwischenbi
   await waitForHydration(page);
   await page.getByRole("button", { name: "Ich würde investieren" }).first().click();
   await expect(page.getByText(/Bezahlt an Tag/)).toBeVisible();
+});
+
+test("Sparplan kauft im vorgespulten Jahr Anteile, der Neubau schüttet ab Bezug aus", async ({ page }) => {
+  await page.goto("/haeuser/wiesenhof");
+  await expect(page.getByText(/Neubau, Bezug 2029/).first()).toBeVisible();
+  await page.getByLabel("CHF 100").check();
+  await page.getByLabel("Dein Name für den Sparplan").fill("Test Sparerin");
+  await page.getByRole("button", { name: "Sparplan starten" }).click();
+  await expect(page).toHaveURL(/\/portfolio/);
+  await expect(page.getByRole("status")).toContainText("Sparplan gestartet: CHF 100.00 pro Monat für Wiesenhof");
+  await page.getByRole("button", { name: "Ein Jahr vorspulen" }).click();
+  await expect(page.getByRole("status")).toContainText("Dein Sparplan hat 12 Anteile dazugekauft");
+  await page.getByRole("button", { name: "Sparplan beenden" }).click();
+  await expect(page.getByText(/Sparplan: CHF/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Demo zurücksetzen" }).click();
 });

@@ -41,7 +41,7 @@ export function Market() {
 
 export function Competition() {
   return (
-    <Segment id="wettbewerb" title="Dein gewähltes Bestandshaus, mit tiefem Einstieg">
+    <Segment id="wettbewerb" title="Dein gewähltes Haus, ab CHF&nbsp;100">
       <CompetitionCross />
     </Segment>
   );

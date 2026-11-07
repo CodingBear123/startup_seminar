@@ -19,6 +19,8 @@ export const properties = pgTable(
     floors: integer("floors").notNull(),
     unitsPerFloor: integer("units_per_floor").notNull(),
     palette: text("palette").notNull(),
+    /** "bestand" oder "neubau". Bei einem Neubau ist builtYear das Jahr des Bezugs. */
+    kind: text("kind").notNull().default("bestand"),
     valueMinor: money("value_minor").notNull(),
     mortgageMinor: money("mortgage_minor").notNull(),
     mortgageRateBp: integer("mortgage_rate_bp").notNull(),
@@ -45,6 +47,10 @@ export const investors = pgTable("investors", {
   id: uuid("id").primaryKey(),
   displayName: text("display_name"),
   simulatedMonths: integer("simulated_months").notNull().default(0),
+  savingsPropertyId: uuid("savings_property_id").references(() => properties.id),
+  savingsMonthlyMinor: money("savings_monthly_minor").notNull().default(0),
+  /** Eingezahlt, aber noch nicht genug für einen ganzen Anteil. */
+  savingsCashMinor: money("savings_cash_minor").notNull().default(0),
 });
 
 export const holdings = pgTable(

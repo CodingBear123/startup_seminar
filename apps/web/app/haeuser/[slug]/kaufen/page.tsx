@@ -42,7 +42,7 @@ export default async function BuyPage({ params, searchParams }: Props) {
             <input id="displayName" name="displayName" type="text" required minLength={2} maxLength={40} autoComplete="off" defaultValue={investor.displayName ?? ""} />
           </div>
           <ul className="simulated">
-            <li>Identitätsprüfung: in der Demo übersprungen</li>
+            <li>Identitätsprüfung in der App mit Wohnsitz in der Schweiz: in der Demo übersprungen</li>
             <li>Zahlung: in der Demo simuliert, es fliesst kein Geld</li>
           </ul>
           <button type="submit" className="button">Anteile kaufen</button>

@@ -15,16 +15,16 @@ const RESERVED_DAYS = 30;
 const START_SHARE = 0.06;
 const OWN_TILE = "#ffd21f";
 
-const AMOUNTS = [2000, 2000, 2000, 4000, 4000, 6000, 10_000, 20_000];
+const AMOUNTS = [100, 100, 200, 300, 500, 500, 1000, 2000, 5000];
 const PEOPLE = ["L. M.", "S. B.", "A. K.", "T. R.", "N. F.", "J. H.", "C. W.", "E. S.", "M. G.", "R. Z.", "D. P.", "I. O."];
 const TOWNS = ["Bern", "Basel", "Zug", "Aarau", "Luzern", "Chur", "Thun", "Olten", "Zürich", "Biel"];
 
 const chf = (amount: number) => `CHF ${new Intl.NumberFormat("de-CH").format(amount)}`;
 
 const LISTINGS = [
-  { name: "Sonnmatt", place: "6003 Luzern", flats: 12, payout: "4,6 %", floors: 3, units: 2, palette: "verdigris", goalDay: 9, badge: "Neu", watching: 23 },
-  { name: "Kirchgasse", place: "7000 Chur", flats: 9, payout: "4,9 %", floors: 2, units: 3, palette: "brick", goalDay: 12, badge: "Beliebt", watching: 41 },
-  { name: "Bergli", place: "3600 Thun", flats: 14, payout: "4,4 %", floors: 3, units: 2, palette: "slate", goalDay: 7, badge: "Schnell gefüllt", watching: 17 },
+  { name: "Sonnmatt", place: "6003 Luzern", flats: 12, payout: "2,7 %", floors: 3, units: 2, palette: "verdigris", goalDay: 9, badge: "Neu", watching: 23 },
+  { name: "Kirchgasse", place: "7000 Chur", flats: 9, payout: "2,9 %", floors: 2, units: 3, palette: "brick", goalDay: 12, badge: "Beliebt", watching: 41 },
+  { name: "Bergli", place: "3600 Thun", flats: 14, payout: "2,6 %", floors: 3, units: 2, palette: "slate", goalDay: 7, badge: "Schnell gefüllt", watching: 17 },
 ].map((listing) => {
   const random = rng(`inserat-${listing.name}`);
   const pick = <T,>(list: T[]) => list[Math.floor(random() * list.length)]!;
@@ -47,7 +47,7 @@ const FILTERS: { label: string; matches: (listing: Listing) => boolean }[] = [
   { label: "Alle", matches: () => true },
   { label: "Neu", matches: (listing) => listing.badge === "Neu" },
   { label: "Beliebt", matches: (listing) => listing.badge === "Beliebt" },
-  { label: "Ab 4,5 %", matches: (listing) => parseFloat(listing.payout.replace(",", ".")) >= 4.5 },
+  { label: "Ab 2,7 %", matches: (listing) => parseFloat(listing.payout.replace(",", ".")) >= 2.7 },
 ];
 
 /** Anzahl Zusagen, die bis zum Zeitpunkt eingetroffen sind. */

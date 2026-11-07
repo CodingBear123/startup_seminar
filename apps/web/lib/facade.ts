@@ -57,6 +57,13 @@ export const PALETTES: Record<string, Record<PieceKind, string[]>> = {
     door: ["#C98A1B", "#B87D15"],
     trim: ["#E6E4D6", "#1F2C3A"],
   },
+  sand: {
+    wall: ["#E4DACB", "#D8CCBA", "#ECE4D7"],
+    window: ["#24384A", "#2E4659", "#F2E2A8"],
+    roof: ["#4E5A63", "#59666F", "#434E56"],
+    door: ["#3F8577", "#357668"],
+    trim: ["#FBF7EF", "#4E5A63"],
+  },
   ochre: {
     wall: ["#C99F4A", "#BB913D", "#D5AD5C"],
     window: ["#1D3550", "#274363", "#F0D98C"],
@@ -252,6 +259,7 @@ const STYLES: Record<string, Style> = {
   brick: { bay: "lintel", stone: 14, course: 7, bond: true, roof: "garden" },
   slate: { bay: "ribbon", stone: 18, course: 18, bond: false, roof: "solar" },
   ochre: { bay: "loggia", stone: 7, course: 30, bond: false, roof: "lift" },
+  sand: { bay: "balcony", stone: 24, course: 12, bond: false, roof: "solar" },
 };
 
 const FLOOR = 60;

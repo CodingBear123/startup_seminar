@@ -13,6 +13,8 @@ import {
   payoutAfterWithholding,
   quotePurchase,
   quoteSale,
+  quoteSavings,
+  rentStarted,
   totalShares,
   type HouseFinance,
 } from "./index";
@@ -32,17 +34,17 @@ describe("Ausschüttung", () => {
       rentMinor: 21_500_000,
       costsMinor: 4_300_000,
       interestMinor: 4_000_000,
-      managementFeeMinor: 1_250_000,
-      distributionMinor: 11_950_000,
+      managementFeeMinor: 1_875_000,
+      distributionMinor: 11_325_000,
     });
-    expect(distributionYieldBp(house)).toBe(478);
-    expect(formatPercent(distributionYieldBp(house))).toBe("4,8 %");
+    expect(distributionYieldBp(house)).toBe(453);
+    expect(formatPercent(distributionYieldBp(house))).toBe("4,5 %");
   });
 
   it("verteilt die Ausschüttung auf alle Aktien, auch die des Verkäufers", () => {
     expect(totalShares(house)).toBe(25_000);
-    expect(annualEarningsMinor(50, house)).toBe(23_900);
-    expect(monthlyEarningsMinor(50, house)).toBe(1_992);
+    expect(annualEarningsMinor(50, house)).toBe(22_650);
+    expect(monthlyEarningsMinor(50, house)).toBe(1_888);
   });
 
   it("zieht 35 % Verrechnungssteuer ab, wie in der Rechnung bei CHF 240", () => {
@@ -51,12 +53,23 @@ describe("Ausschüttung", () => {
 });
 
 describe("Kauf und Verkauf", () => {
-  it("rechnet beim Kauf 2 % Gebühr dazu", () => {
-    expect(quotePurchase(5, 10_000)).toEqual({ grossMinor: 50_000, feeMinor: 1_000, totalMinor: 51_000 });
+  it("rechnet beim Kauf 1,5 % Gebühr dazu", () => {
+    expect(quotePurchase(5, 10_000)).toEqual({ grossMinor: 50_000, feeMinor: 750, totalMinor: 50_750 });
   });
 
-  it("zieht beim Verkauf 1 % Gebühr ab", () => {
-    expect(quoteSale(5, 10_000)).toEqual({ grossMinor: 50_000, feeMinor: 500, totalMinor: 49_500 });
+  it("rechnet im Sparplan 1 % Gebühr dazu", () => {
+    expect(quoteSavings(5_000)).toEqual({ monthlyMinor: 5_000, feeMinor: 50, totalMinor: 5_050 });
+  });
+
+  it("zieht beim Verkauf im Zweitmarkt 0,5 % Gebühr ab", () => {
+    expect(quoteSale(5, 10_000)).toEqual({ grossMinor: 50_000, feeMinor: 250, totalMinor: 49_750 });
+  });
+
+  it("lässt einen Neubau erst ab Bezug ausschütten", () => {
+    const neubau = { kind: "neubau", builtYear: 2029 };
+    expect(rentStarted(neubau, 12)).toBe(false);
+    expect(rentStarted(neubau, 24)).toBe(true);
+    expect(rentStarted({ kind: "bestand", builtYear: 1962 }, 0)).toBe(true);
   });
 
   it("liest nur ganze, positive Anteile", () => {

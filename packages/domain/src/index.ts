@@ -17,10 +17,16 @@ export function formatMoney(amountMinor: number, currency: string): string {
   return `${currency} ${amountMinor < 0 ? "-" : ""}${whole}.${cents}`;
 }
 
-export const BUY_FEE_BP = 200;
-export const SALE_FEE_BP = 100;
-export const MANAGEMENT_FEE_BP = 50;
+// Gebühren nach dem Finanz-Exposé vom 2026-11-06: keine fixen Gebühren, kein Agio.
+export const BUY_FEE_BP = 150;
+export const SAVINGS_FEE_BP = 100;
+export const SALE_FEE_BP = 50;
+export const MANAGEMENT_FEE_BP = 75;
 export const WITHHOLDING_TAX_BP = 3500;
+/** Mindestrate im Sparplan in Rappen. */
+export const SAVINGS_MINIMUM_MINOR = 5_000;
+/** Die Demo beginnt Anfang 2027, jedes Vorspulen ist ein Jahr. */
+export const SIMULATION_START_YEAR = 2027;
 
 export interface HouseFinance {
   valueMinor: number;
@@ -85,6 +91,11 @@ export function quotePurchase(shares: number, sharePriceMinor: number) {
   return { grossMinor, feeMinor, totalMinor: grossMinor + feeMinor };
 }
 
+/** Im Sparplan kauft jede Einzahlung Anteile, mit 1 % statt 1,5 % Gebühr. */
+export function quoteSavings(monthlyMinor: number) {
+  return { monthlyMinor, feeMinor: percentOf(monthlyMinor, SAVINGS_FEE_BP), totalMinor: monthlyMinor + percentOf(monthlyMinor, SAVINGS_FEE_BP) };
+}
+
 export function quoteSale(shares: number, sharePriceMinor: number) {
   const grossMinor = shares * sharePriceMinor;
   const feeMinor = percentOf(grossMinor, SALE_FEE_BP);
@@ -125,6 +136,14 @@ export function fundingStatus(funding: Funding): FundingStatus {
 /** Miete wird erst verdient, wenn das Mindestziel erreicht ist. Vorher gehört das Haus der AG noch nicht. */
 export function earnsRent(funding: Funding): boolean {
   return funding.sharesSold >= funding.sharesMinimum;
+}
+
+export type HouseKind = "bestand" | "neubau";
+
+/** Ein Neubau schüttet erst ab Bezug aus. Das Baujahr eines Neubaus ist das Jahr des Bezugs. */
+export function rentStarted(house: { kind: string; builtYear: number }, simulatedMonths: number): boolean {
+  if (house.kind !== "neubau") return true;
+  return simulatedMonths >= (house.builtYear - SIMULATION_START_YEAR) * 12;
 }
 
 export function formatPercent(bp: number, decimals = 1): string {

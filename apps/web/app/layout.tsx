@@ -9,8 +9,8 @@ const overpass = Overpass({ subsets: ["latin", "latin-ext"], variable: "--font-o
 const unbounded = Unbounded({ subsets: ["latin", "latin-ext"], variable: "--font-unbounded" });
 
 export const metadata: Metadata = {
-  title: { default: `${BRAND}: Schweizer Mehrfamilienhäuser ab CHF 2'000`, template: `%s | ${BRAND}` },
-  description: "Kaufe Anteile an einzelnen Schweizer Mehrfamilienhäusern ab CHF 2'000. Demo mit erfundenen Häusern.",
+  title: { default: `${BRAND}: Schweizer Mehrfamilienhäuser ab CHF 100`, template: `%s | ${BRAND}` },
+  description: "Kaufe Anteile an einzelnen Schweizer Mehrfamilienhäusern ab CHF 100, mit Sparplan ab CHF 50. Demo mit erfundenen Häusern.",
   robots: { index: false },
 };
 

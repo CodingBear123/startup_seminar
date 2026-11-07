@@ -59,6 +59,7 @@ const CITIES: Record<string, [number, number]> = {
   Winterthur: [8.72, 47.5],
   Biel: [7.25, 47.14],
   Aarau: [8.05, 47.39],
+  Kriens: [8.28, 47.03],
 };
 
 export function SwissMap({ houses }: { houses: { slug: string; name: string; city: string }[] }) {
@@ -89,21 +90,28 @@ export function SwissMap({ houses }: { houses: { slug: string; name: string; cit
   );
 }
 
-/** Ein Stein entspricht CHF 2'000: So viele braucht es für den Direktkauf und so viele bei uns. */
+const MASS_COLS = 25;
+const MASS_ROWS = 40;
+/** 1'000 Steine als ein einziger Pfad, damit die Seite flüssig bleibt. */
+const MASS_PATH = Array.from({ length: MASS_COLS * MASS_ROWS }, (_, index) => `M${(index % MASS_COLS) * 5} ${Math.floor(index / MASS_COLS) * 5}h4v4h-4z`).join("");
+
+/** Ein Stein entspricht CHF 100: So viele braucht es beim Miteigentum ab CHF 100'000 und so viele bei uns. */
 export function EntryStack() {
   return (
-    <figure className="entry" aria-label="Für CHF 100'000 Einstieg braucht es 50 Steine, bei uns einen einzigen.">
+    <figure className="entry" aria-label="Für CHF 100'000 Einstieg braucht es 1'000 Steine, bei uns einen einzigen.">
       <div className="entry-side">
-        <div className="entry-wall" aria-hidden="true">
-          {Array.from({ length: 50 }, (_, index) => <i key={index} className="entry-tile" style={{ animationDelay: `${Math.round(120 + (49 - index) * 18)}ms` }} />)}
-        </div>
-        <p><strong>50 Steine</strong> Direkt kaufen</p>
+        <svg className="entry-mass entry-tile" viewBox={`0 0 ${MASS_COLS * 5 - 1} ${MASS_ROWS * 5 - 1}`} aria-hidden="true">
+          <path d={MASS_PATH} />
+        </svg>
+        <p><strong>1&apos;000 Steine</strong> Ab CHF 100&apos;000</p>
       </div>
       <div className="entry-side">
-        <div className="entry-wall" aria-hidden="true"><i className="entry-tile entry-own" /></div>
-        <p><strong>1 Stein</strong> Anteil am Haus</p>
+        <svg className="entry-mass entry-tile entry-one" viewBox={`0 0 ${MASS_COLS * 5 - 1} ${MASS_ROWS * 5 - 1}`} aria-hidden="true">
+          <rect x="0" y={MASS_ROWS * 5 - 5} width="4" height="4" className="entry-own" />
+        </svg>
+        <p><strong>1 Stein</strong> Bei uns, ab CHF 100</p>
       </div>
-      <figcaption>Ein Stein steht für CHF 2&apos;000.</figcaption>
+      <figcaption>Ein Stein steht für CHF 100.</figcaption>
     </figure>
   );
 }

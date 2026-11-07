@@ -537,8 +537,8 @@ export function HeroCity() {
 
         <div className="hero-main">
           <div className="hero-text">
-            <h1 id="start-title">Investiere ab CHF&nbsp;2&apos;000 in ein Schweizer Mehr&shy;familien&shy;haus, nicht erst ab CHF&nbsp;100&apos;000.</h1>
-            <p>58 % der Menschen in der Schweiz wohnen zur Miete und profitieren nicht von steigenden Immobilienwerten. Hier wählst du das Haus selbst und erhältst deinen Teil der Mieten und des Wertzuwachses.</p>
+            <h1 id="start-title">Investiere ab CHF&nbsp;100 in ein Schweizer Mehr&shy;familien&shy;haus, nicht erst ab CHF&nbsp;100&apos;000.</h1>
+            <p>Knapp zwei Drittel der Haushalte in der Schweiz (64 %) wohnen zur Miete und profitieren nicht von steigenden Immobilienwerten. Hier wählst du das Haus selbst und erhältst deinen Teil der Mieten und des Wertzuwachses.</p>
             <div className="hero-action">
               <button type="button" className="button hero-start" onClick={() => void heroBridge.current?.assemble()}>Häuser ansehen</button>
               <p className="hero-hint">Klicke auf ein Fenster.</p>

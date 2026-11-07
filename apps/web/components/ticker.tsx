@@ -1,6 +1,6 @@
 const ITEMS = [
-  "Zug: CHF 2'000 für Sonnmatt", "Bern: CHF 4'000 für Bergli", "Chur: CHF 2'000 für Kirchgasse", "Basel: CHF 10'000 für Sonnmatt",
-  "Aarau: CHF 2'000 für Bergli", "Olten: CHF 6'000 für Kirchgasse", "Biel: CHF 2'000 für Sonnmatt", "Luzern: CHF 4'000 für Kirchgasse",
+  "Zug: CHF 500 für Sonnmatt", "Bern: CHF 100 für Bergli", "Chur: Sparplan CHF 50 für Kirchgasse", "Basel: CHF 2'000 für Sonnmatt",
+  "Aarau: CHF 200 für Bergli", "Olten: CHF 1'000 für Kirchgasse", "Biel: Sparplan CHF 100 für Sonnmatt", "Luzern: CHF 300 für Kirchgasse",
 ];
 
 /** Laufband mit erfundenen Zusagen. Es ist als Simulation beschriftet, weil keine dieser Zusagen echt ist. */

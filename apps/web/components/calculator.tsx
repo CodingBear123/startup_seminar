@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { annualEarningsMinor, formatMoney, monthlyEarningsMinor, quotePurchase, type HouseFinance } from "@seminar/domain";
+import { BUY_FEE_BP, annualEarningsMinor, formatMoney, formatPercent, monthlyEarningsMinor, quotePurchase, type HouseFinance } from "@seminar/domain";
 
 export function Calculator({ slug, house, maxShares, startShares }: { slug: string; house: HouseFinance; maxShares: number; startShares: number }) {
   const [shares, setShares] = useState(startShares);
@@ -26,7 +26,7 @@ export function Calculator({ slug, house, maxShares, startShares }: { slug: stri
           <tr><th scope="row">Anteile</th><td>{shares}</td></tr>
           <tr><th scope="row">Verdient pro Monat</th><td>{formatMoney(monthlyEarningsMinor(shares, house), "CHF")}</td></tr>
           <tr><th scope="row">Verdient pro Jahr, vor Steuern</th><td>{formatMoney(annualEarningsMinor(shares, house), "CHF")}</td></tr>
-          <tr><th scope="row">Kaufgebühr 2 %</th><td>{formatMoney(quote.feeMinor, "CHF")}</td></tr>
+          <tr><th scope="row">Kaufgebühr {formatPercent(BUY_FEE_BP)}</th><td>{formatMoney(quote.feeMinor, "CHF")}</td></tr>
         </tbody>
       </table>
       <button type="submit" className="button">Anteile kaufen</button>

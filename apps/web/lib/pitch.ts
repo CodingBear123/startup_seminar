@@ -27,18 +27,18 @@ export const TEAM: { name: string; role: string; career: string }[] = [
 ];
 
 export const FOUR_PS = [
-  { title: "Produkt", lines: ["Anteile an einzelnen, vermieteten Häusern.", "Du wählst das Haus selbst und verdienst ab dem ersten Monat Miete."] },
-  { title: "Promotion", lines: ["Warteliste mit unverbindlichen Zusagen, Inserate in sozialen Medien, Finanz-Podcasts.", "Bisher gab es noch keine Werbung."] },
-  { title: "Preis", lines: ["2 % beim Kauf, 0,5 % pro Jahr, 1 % im Zweitmarkt und beim Verkauf.", "Kein Aufpreis wie bei Fonds, die oft 20–30 % über dem Wert liegen."] },
-  { title: "Place", lines: ["Direkt über unsere Website, später auch per App.", "Heute gibt es den Prototyp."] },
+  { title: "Produkt", lines: ["Echte Aktien an einzelnen Schweizer Mehrfamilienhäusern, Bestand und Neubau.", "Du wählst das Haus selbst und erhältst deinen Teil der Mieten."] },
+  { title: "Promotion", lines: ["Warteliste mit unverbindlichen Zusagen, Empfehlungsprogramm, soziale Medien und Finanz-Podcasts.", "Ziel 2027: 1'000 Personen auf der Warteliste."] },
+  { title: "Preis", lines: ["Ab CHF 100, ohne fixe Gebühren und ohne Agio.", "1,5 % beim Kauf, 1 % im Sparplan, 0,75 % pro Jahr."] },
+  { title: "Place", lines: ["In der App und auf der Website, von der Identitätsprüfung bis zur Dividende.", "Heute gibt es den Prototyp."] },
 ];
 
 export const MARKET = [
-  { value: "CHF 326 Mrd.", label: "Marktgrösse: So viel sind die Renditeliegenschaften allein im IAZI-Benchmark wert." },
-  { value: "+38 %", label: "Wachstum: Immobilien-Crowdlending legte 2025 auf CHF 275 Mio. zu, für 2026 erwartet die Studie rund 30 % mehr." },
-  { value: "CHF 3,3 Mrd.", label: "Potenzial: So viel wäre 1 % des Benchmarks. Ein Rechenbeispiel, keine Prognose." },
+  { value: "CHF 326 Mrd.", label: "Marktgrösse: So viel sind die Renditeliegenschaften im IAZI-Benchmark wert. Jedes Jahr fliessen rund CHF 7,5 Mrd. neues Kapital hinein." },
+  { value: "CHF 375 Mio.", label: "Unser Kernmarkt: digitale Immobilienanlagen für Private, mit 10–15 % Wachstum pro Jahr. Immobilien-Crowdlending legte 2025 um 38 % zu." },
+  { value: "70 Häuser", label: "Unser Ziel 2031: CHF 363 Mio. Immobilienwert, 45'600 Anleger und die Gewinnschwelle erreicht." },
 ];
-export const MARKET_SOURCE = "Quellen: IAZI Swiss Property Benchmark 2025, Crowdfunding Monitor Schweiz 2026 (Hochschule Luzern).";
+export const MARKET_SOURCE = "Quellen: IAZI Swiss Property Benchmark 2025, Crowdfunding Monitor Schweiz 2026 (Hochschule Luzern), eigener Finanzplan.";
 
 export interface Competitor {
   name: string;
@@ -56,10 +56,10 @@ export interface Competitor {
 
 /** Stand der Recherche: 2026-11-06, siehe Abschnitt 8 der Projektnotiz. */
 export const COMPETITORS: Competitor[] = [
-  { name: "Tessera", x: 66, y: 10, own: true, minimum: "CHF 2'000", form: "Aktien einer Gesellschaft pro Haus", objects: "Einzelne, vermietete Häuser", market: "Geplant" },
+  { name: "Tessera", x: 88, y: 10, own: true, minimum: "CHF 100, Sparplan ab CHF 50", form: "Echte Aktien einer AG pro Haus", objects: "Bestand und Neubau, selbst gewählt", market: "Ab 2028" },
   { name: "Direktkauf", x: 12, y: 9, minimum: "Das Eigenkapital für ein ganzes Haus", form: "Eigenes Haus oder eigene Wohnung", objects: "Frei wählbar", market: "Verkauf über Makler" },
   { name: "Crowdhouse", x: 16, y: 27, minimum: "CHF 100'000", form: "Miteigentum im Grundbuch", objects: "Laut Produktseite Bestand, auf der Startseite auch Neubauten", market: "Über die Plattform, mit Warteliste" },
-  { name: "Crowdhouse kotiert", x: 82, y: 27, planned: true, minimum: "Keiner", form: "Kotierte Aktien, ohne Einschränkung", objects: "Bestand", market: "BX Swiss. Angekündigt, ein Start ist nicht belegt" },
+  { name: "Crowdhouse kotiert", x: 62, y: 27, minimum: "Laut Crowdhouse ab wenigen Tausend Franken", form: "Kotierte Aktien", objects: "Bestand", market: "BX Swiss, über das eigene Bankdepot" },
   { name: "Foxstone", x: 37, y: 13, minimum: "CHF 25'000", form: "Miteigentum", objects: "Bestehend und vermietet", market: "Laut ImmoScout24 (2024) ja" },
   { name: "Crowdli", x: 37, y: 31, minimum: "CHF 25'000", form: "Miteigentum, seit April 2025 Teil von Finexity", objects: "Ein vollvermietetes Haus gelistet, ausfinanziert", market: "Nicht genannt" },
   { name: "Imvesters", x: 40, y: 44, minimum: "CHF 20'000", form: "Miteigentum", objects: "Renditeobjekte", market: "Nicht genannt" },
@@ -69,15 +69,15 @@ export const COMPETITORS: Competitor[] = [
 
 export const COMPETITION_TEXT = [
   { title: "Unsere Konkurrenz", text: "Crowdhouse, Foxstone, Crowdli und Imvesters mit Miteigentum, Raizers mit Geld für Bauprojekte, dazu Immobilienfonds." },
-  { title: "Ihr Vorsprung", text: "Crowdhouse und Foxstone haben Anleger, Objekte und einen Zweitmarkt. Crowdhouse hat kotierte Aktien ohne Mindestbetrag angekündigt, das wäre dieselbe Idee wie unsere. Fonds sind etabliert und einfach zu kaufen." },
-  { title: "Unser Unterschied", text: "CHF 2'000 für ein selbst gewähltes, vermietetes Haus. Miteigentum beginnt bei den laufenden Angeboten heute bei CHF 20'000." },
+  { title: "Ihr Vorsprung", text: "Crowdhouse und Foxstone haben Anleger, Objekte und einen Zweitmarkt. Crowdhouse bietet seit 2025 kotierte Aktien ab wenigen Tausend Franken über das Bankdepot. Fonds sind etabliert und einfach zu kaufen." },
+  { title: "Unser Unterschied", text: "Ab CHF 100 für ein selbst gewähltes Haus, Sparplan ab CHF 50, kein Agio, keine fixen Gebühren, alles in einer App. Miteigentum beginnt bei den laufenden Angeboten bei CHF 20'000." },
 ];
-export const COMPETITION_SOURCE = "Angaben der Anbieter-Websites, zu Imvesters von Swisspeers, zu Foxstones Zweitmarkt von ImmoScout24. Stand: 6. November 2026.";
+export const COMPETITION_SOURCE = "Angaben der Anbieter-Websites, zu Imvesters von Swisspeers, zu Foxstones Zweitmarkt von ImmoScout24, zu den kotierten Crowdhouse-Aktien ein Markenbericht von Crowdhouse im Beobachter (2025). Stand: 7. November 2026.";
 
 export const TIMELINE = [
-  { area: "Marketing", first: "Warteliste aufbauen", second: "300 Anleger für das erste Haus" },
-  { area: "Produkt", first: "Kauf mit echter Identitätsprüfung", second: "Erstes Haus live, Zweitmarkt vorbereiten" },
-  { area: "Finanzierung", first: "Startkapital sichern", second: "Erstes Haus: CHF 5 Mio. mit Hypothek und Ankeranleger" },
-  { area: "Lieferanten", first: "Recht und Steuern klären, Treuhandkonto", second: "Hypothekarbank und Liegenschaftsverwaltung" },
-  { area: "Personal", first: "Fachperson für Recht beiziehen", second: "Erste Person für den Hauseinkauf" },
+  { area: "Marketing", first: "Marke, Website und Warteliste mit 1'000 Personen", second: "Empfehlungsprogramm, 900 bis 1'300 Anleger" },
+  { area: "Produkt", first: "Rechtsgutachten, App in der Grundversion", second: "Erste Zeichnung und Ausschüttung, Sparplan live" },
+  { area: "Finanzierung", first: "Venture Kick, Ankeranleger gewinnen", second: "Pilothaus CHF 2 Mio. finanziert, zweites Haus CHF 5 Mio., Seed vorbereiten" },
+  { area: "Lieferanten", first: "Partnerbank, Anwalt und Steuerberatung", second: "Identitätsprüfung, Tokenisierung, Verwaltung, Revision, Generalunternehmer für den ersten Neubau" },
+  { area: "Personal", first: "Vier Gründer", second: "Erste Anstellungen ab 2028 vorbereitet" },
 ];

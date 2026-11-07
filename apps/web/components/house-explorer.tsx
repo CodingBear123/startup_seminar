@@ -5,7 +5,7 @@ import { useState, type MouseEvent, type ReactNode } from "react";
 import { distributionYieldBp, formatMoney, formatPercent } from "@seminar/domain";
 import { buildFacade, mortar } from "@/lib/facade";
 import type { Property } from "@/lib/store";
-import { FallingHouse, fundedPercent, statusText } from "./house";
+import { FallingHouse, ageText, fundedPercent, statusText, streetStatus } from "./house";
 
 const ROOM_COLORS = ["#F4E4BE", "#EFD3A8", "#E7DCC6", "#F2C8A0", "#DCE5D2"];
 const FURNITURE = ["#8A2C35", "#123A6B", "#3F8577", "#6F3A2C"];
@@ -81,7 +81,7 @@ export function HouseExplorer({ properties, children }: { properties: Property[]
           <p>{open.street}, {open.postalCode} {open.city}</p>
           <p className="explorer-facts">
             <span>{open.floors * open.unitsPerFloor} Wohnungen</span>
-            <span>Baujahr {open.builtYear}</span>
+            <span>{ageText(open)}</span>
             <span>{open.floors} Stockwerke</span>
           </p>
           <p>{open.summary}</p>
@@ -109,7 +109,7 @@ export function HouseExplorer({ properties, children }: { properties: Property[]
                 <div><dt>Pro Anteil</dt><dd>{formatMoney(property.sharePriceMinor, "CHF")}</dd></div>
                 <div><dt>Finanziert</dt><dd>{fundedPercent(property)}</dd></div>
               </dl>
-              <span className="street-status">{statusText(property)}</span>
+              <span className="street-status">{streetStatus(property)}</span>
             </Link>
           </li>
         ))}

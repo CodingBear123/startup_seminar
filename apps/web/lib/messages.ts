@@ -5,6 +5,11 @@ export const BUY_ERRORS: Record<string, string> = {
   ausverkauft: "So viele Anteile sind nicht mehr frei. Wähle weniger Anteile.",
 };
 
+export const SAVINGS_ERRORS: Record<string, string> = {
+  sparplan: "Wähle eine Rate ab CHF 50 pro Monat.",
+  name: "Der Name fehlt oder ist zu lang. Gib 2 bis 40 Zeichen ein.",
+};
+
 export const SELL_ERRORS: Record<string, string> = {
   anteile: "Die Anzahl Anteile ist ungültig. Gib eine ganze Zahl ab 1 ein.",
   formular: "Das Formular ist abgelaufen. Prüfe die Angaben und verkaufe nochmals.",
