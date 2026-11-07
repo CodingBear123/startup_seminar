@@ -18,11 +18,11 @@ export const CONTACT = {
   affiliation: "Team 3, Startup Seminar, Universität Zürich",
 };
 
-export const TEAM: { name: string; role: string; career: string }[] = [
-  { name: "Leopold Speidel", role: "Technik", career: "" },
-  { name: "Eman Podbicanin", role: "Recht", career: "" },
-  { name: "Leon Sendlinger", role: "Finanzen", career: "" },
-  { name: "Linus Schmucki", role: "Marketing", career: "" },
+export const TEAM: { name: string; role: string; career: string; email: string }[] = [
+  { name: "Leopold Speidel", role: "Technik", career: "", email: "" },
+  { name: "Eman Podbicanin", role: "Recht", career: "", email: "" },
+  { name: "Leon Sendlinger", role: "Finanzen", career: "", email: "" },
+  { name: "Linus Schmucki", role: "Marketing", career: "", email: "" },
 ];
 
 export const FOUR_PS = [

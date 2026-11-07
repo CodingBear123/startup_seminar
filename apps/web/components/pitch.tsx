@@ -60,6 +60,7 @@ export function About() {
             <p className="team-name">{person.name}</p>
             {person.role ? <p className="team-role">{person.role}</p> : null}
             {person.career ? <p>{person.career}</p> : null}
+            <p className="team-email"><a href={`mailto:${person.email}`}>{person.email}</a></p>
           </li>
         ))}
       </ul>
