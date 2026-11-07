@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Overpass, Unbounded } from "next/font/google";
 import Link from "next/link";
+import { ChapterTabs } from "@/components/chapter-tabs";
+import { HeaderHeight } from "@/components/header-height";
 import { WatchlistCount } from "@/components/site-header";
 import { BRAND } from "@/lib/brand";
 import "./globals.css";
@@ -9,8 +11,8 @@ const overpass = Overpass({ subsets: ["latin", "latin-ext"], variable: "--font-o
 const unbounded = Unbounded({ subsets: ["latin", "latin-ext"], variable: "--font-unbounded" });
 
 export const metadata: Metadata = {
-  title: { default: `${BRAND}: Schweizer Mehrfamilienhäuser ab CHF 100`, template: `%s | ${BRAND}` },
-  description: "Kaufe Anteile an einzelnen Schweizer Mehrfamilienhäusern ab CHF 100, mit Sparplan ab CHF 50. Demo mit erfundenen Häusern.",
+  title: { default: `${BRAND}: Schweizer Mehrfamilienhäuser ab CHF 1'000`, template: `%s | ${BRAND}` },
+  description: "Kaufe Anteile an einzelnen Schweizer Mehrfamilienhäusern ab CHF 1'000 oder mit Sparplan ab CHF 50 im Monat. Demo mit erfundenen Häusern.",
   robots: { index: false },
 };
 
@@ -34,6 +36,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/portfolio">Portfolio</Link>
             <WatchlistCount />
           </nav>
+          <ChapterTabs />
+          <HeaderHeight />
         </header>
         {children}
       </body>

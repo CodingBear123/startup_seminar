@@ -9,8 +9,7 @@ export const CHAPTERS = [
   { id: "marketing", label: "Marketing", bg: "#123a6b", fg: "#f3f5f1" },
   { id: "markt", label: "Markt", bg: "#f3f5f1", fg: "#16202b" },
   { id: "wettbewerb", label: "Wettbewerb", bg: "#123a6b", fg: "#f3f5f1" },
-  { id: "ziele", label: "Ziele 2027", bg: "#f3f5f1", fg: "#16202b" },
-  { id: "ueber-uns", label: "Über uns", bg: "#123a6b", fg: "#f3f5f1" },
+  { id: "ueber-uns", label: "Über uns", bg: "#f3f5f1", fg: "#16202b" },
 ];
 
 export const CONTACT = {
@@ -21,15 +20,15 @@ export const CONTACT = {
 
 export const TEAM: { name: string; role: string; career: string }[] = [
   { name: "Leopold Speidel", role: "Technik", career: "" },
-  { name: "Eman Podbicanin", role: "", career: "" },
-  { name: "Leon Sendlinger", role: "", career: "" },
-  { name: "Linus Schmucki", role: "", career: "" },
+  { name: "Eman Podbicanin", role: "Recht", career: "" },
+  { name: "Leon Sendlinger", role: "Finanzen", career: "" },
+  { name: "Linus Schmucki", role: "Marketing", career: "" },
 ];
 
 export const FOUR_PS = [
   { title: "Produkt", lines: ["Echte Aktien an einzelnen Schweizer Mehrfamilienhäusern, Bestand und Neubau.", "Du wählst das Haus selbst und erhältst deinen Teil der Mieten."] },
   { title: "Promotion", lines: ["Warteliste mit unverbindlichen Zusagen, Empfehlungsprogramm, soziale Medien und Finanz-Podcasts.", "Ziel 2027: 1'000 Personen auf der Warteliste."] },
-  { title: "Preis", lines: ["Ab CHF 100, ohne fixe Gebühren und ohne Agio.", "1,5 % beim Kauf, 1 % im Sparplan, 0,75 % pro Jahr."] },
+  { title: "Preis", lines: ["Ab CHF 1'000 oder im Sparplan ab CHF 50 im Monat, ohne fixe Gebühren und ohne Agio.", "1,5 % beim Kauf, 1 % im Sparplan, 0,75 % pro Jahr."] },
   { title: "Place", lines: ["In der App und auf der Website, von der Identitätsprüfung bis zur Dividende.", "Heute gibt es den Prototyp."] },
 ];
 
@@ -56,7 +55,7 @@ export interface Competitor {
 
 /** Stand der Recherche: 2026-11-06, siehe Abschnitt 8 der Projektnotiz. */
 export const COMPETITORS: Competitor[] = [
-  { name: "Tessera", x: 88, y: 10, own: true, minimum: "CHF 100, Sparplan ab CHF 50", form: "Echte Aktien einer AG pro Haus", objects: "Bestand und Neubau, selbst gewählt", market: "Ab 2028" },
+  { name: "Tessera", x: 88, y: 10, own: true, minimum: "CHF 1'000 oder Sparplan ab CHF 50 im Monat", form: "Echte Aktien einer AG pro Haus", objects: "Bestand und Neubau, selbst gewählt", market: "Ab 2028" },
   { name: "Direktkauf", x: 12, y: 9, minimum: "Das Eigenkapital für ein ganzes Haus", form: "Eigenes Haus oder eigene Wohnung", objects: "Frei wählbar", market: "Verkauf über Makler" },
   { name: "Crowdhouse", x: 16, y: 27, minimum: "CHF 100'000", form: "Miteigentum im Grundbuch", objects: "Laut Produktseite Bestand, auf der Startseite auch Neubauten", market: "Über die Plattform, mit Warteliste" },
   { name: "Crowdhouse kotiert", x: 62, y: 27, minimum: "Laut Crowdhouse ab wenigen Tausend Franken", form: "Kotierte Aktien", objects: "Bestand", market: "BX Swiss, über das eigene Bankdepot" },
@@ -70,14 +69,7 @@ export const COMPETITORS: Competitor[] = [
 export const COMPETITION_TEXT = [
   { title: "Unsere Konkurrenz", text: "Crowdhouse, Foxstone, Crowdli und Imvesters mit Miteigentum, Raizers mit Geld für Bauprojekte, dazu Immobilienfonds." },
   { title: "Ihr Vorsprung", text: "Crowdhouse und Foxstone haben Anleger, Objekte und einen Zweitmarkt. Crowdhouse bietet seit 2025 kotierte Aktien ab wenigen Tausend Franken über das Bankdepot. Fonds sind etabliert und einfach zu kaufen." },
-  { title: "Unser Unterschied", text: "Ab CHF 100 für ein selbst gewähltes Haus, Sparplan ab CHF 50, kein Agio, keine fixen Gebühren, alles in einer App. Miteigentum beginnt bei den laufenden Angeboten bei CHF 20'000." },
+  { title: "Unser Unterschied", text: "Ab CHF 1'000 für ein selbst gewähltes Haus oder per Sparplan ab CHF 50 im Monat, kein Agio, keine fixen Gebühren, alles in einer App. Miteigentum beginnt bei den laufenden Angeboten bei CHF 20'000." },
 ];
 export const COMPETITION_SOURCE = "Angaben der Anbieter-Websites, zu Imvesters von Swisspeers, zu Foxstones Zweitmarkt von ImmoScout24, zu den kotierten Crowdhouse-Aktien ein Markenbericht von Crowdhouse im Beobachter (2025). Stand: 7. November 2026.";
 
-export const TIMELINE = [
-  { area: "Marketing", first: "Marke, Website und Warteliste mit 1'000 Personen", second: "Empfehlungsprogramm, 900 bis 1'300 Anleger" },
-  { area: "Produkt", first: "Rechtsgutachten, App in der Grundversion", second: "Erste Zeichnung und Ausschüttung, Sparplan live" },
-  { area: "Finanzierung", first: "Venture Kick, Ankeranleger gewinnen", second: "Pilothaus CHF 2 Mio. finanziert, zweites Haus CHF 5 Mio., Seed vorbereiten" },
-  { area: "Lieferanten", first: "Partnerbank, Anwalt und Steuerberatung", second: "Identitätsprüfung, Tokenisierung, Verwaltung, Revision, Generalunternehmer für den ersten Neubau" },
-  { area: "Personal", first: "Vier Gründer", second: "Erste Anstellungen ab 2028 vorbereitet" },
-];

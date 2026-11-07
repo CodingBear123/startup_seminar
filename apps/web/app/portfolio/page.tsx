@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SIMULATION_START_YEAR, annualEarningsMinor, earnsRent, formatMoney, parseShares, payoutAfterWithholding, rentStarted } from "@seminar/domain";
 import { Doorbell, HouseMosaic } from "@/components/house";
+import { NextChapter } from "@/components/next-chapter";
 import { PaymentDrop } from "@/components/payment-drop";
 import { advanceYearAction, resetAction, stopSavingsAction } from "@/lib/actions";
 import { getInvestor, listHoldings, listProperties } from "@/lib/store";
@@ -33,7 +34,10 @@ export default async function PortfolioPage({ searchParams }: Props) {
   return (
     <main className="page">
       {bought && bought.shares > 0 ? <PaymentDrop property={bought.property} shares={shares!} ownShares={bought.shares} /> : null}
-      <h1>Portfolio</h1>
+      <div className="page-head">
+        <h1>Portfolio</h1>
+        <NextChapter after="haeuser" />
+      </div>
       {bought ? (
         <p className="callout" role="status">
           {shares} {shares === 1 ? "Anteil" : "Anteile"} an {bought.property.name} gekauft. {investor.displayName} steht jetzt auf dem Klingelschild.

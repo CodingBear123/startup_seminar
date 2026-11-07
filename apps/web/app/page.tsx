@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { HeroCity } from "@/components/hero-city";
 import { HouseExplorer } from "@/components/house-explorer";
-import { About, Competition, FourPs, Market, Timeline } from "@/components/pitch";
+import { About, Competition, FourPs, Market } from "@/components/pitch";
 import { PledgeRace } from "@/components/pledge-race";
 import { Segment } from "@/components/segment";
 import { SegmentShow } from "@/components/segment-show";
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 const STEPS = [
   { icon: "house", title: "Haus wählen.", text: "Du siehst jede Adresse, die Mieten und die Kosten, aus denen sich deine Ausschüttung ergibt." },
-  { icon: "share", title: "Anteile kaufen.", text: "Ein Anteil kostet CHF 100 und ist eine echte Aktie der Gesellschaft, der das Haus gehört. Mit dem Sparplan ab CHF 50 im Monat." },
+  { icon: "share", title: "Anteile kaufen.", text: "Ab CHF 1'000 oder mit dem Sparplan ab CHF 50 im Monat. Jeder Anteil ist eine echte Aktie der Gesellschaft, der das Haus gehört." },
   { icon: "rent", title: "Miete verdienen.", text: "Dein Anteil an den Mieten wächst jeden Monat. Die Auszahlung erfolgt einmal im Jahr als Dividende." },
   { icon: "swap", title: "Weitergeben, wenn du willst.", text: "Ab 2028 gibst du deine Anteile im Zweitmarkt an andere Anleger weiter." },
 ] as const;
@@ -56,7 +56,7 @@ export default async function Home() {
                   <tr><th scope="col"><span className="sr-only">Merkmal</span></th><th scope="col">Direkt kaufen</th><th scope="col">Immobilienfonds</th><th scope="col">Anteile am Haus</th></tr>
                 </thead>
                 <tbody>
-                  <tr><th scope="row">Einstieg</th><td>{"Meist ab CHF 100'000"}</td><td>Niedrig</td><td>{"CHF 100, Sparplan ab CHF 50"}</td></tr>
+                  <tr><th scope="row">Einstieg</th><td>{"Meist ab CHF 100'000"}</td><td>Niedrig</td><td>{"CHF 1'000 oder Sparplan ab CHF 50 im Monat"}</td></tr>
                   <tr><th scope="row">Haus selbst wählen</th><td>Ja</td><td>Nein</td><td>Ja</td></tr>
                   <tr><th scope="row">Aufpreis auf den Wert</th><td>Keiner</td><td>Rund 30 % und mehr</td><td>Keiner</td></tr>
                   <tr><th scope="row">Gebühren</th><td>Notar, Grundbuch, Makler</td><td>Laut Fonds</td><td>1,5 % beim Kauf (Sparplan 1 %), 0,75 % pro Jahr, keine fixen Gebühren</td></tr>
@@ -76,7 +76,6 @@ export default async function Home() {
       <FourPs />
       <Market />
       <Competition />
-      <Timeline />
       <About />
 
       <footer className="site-footer"><Link href="/portfolio">Zum Portfolio und zum Zurücksetzen der Demo</Link></footer>

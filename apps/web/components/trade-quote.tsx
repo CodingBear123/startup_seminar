@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { BUY_FEE_BP, SALE_FEE_BP, formatMoney, formatPercent, parseShares, quotePurchase, quoteSale } from "@seminar/domain";
 
-export function TradeQuote({ kind, sharePriceMinor, max, start }: { kind: "buy" | "sell"; sharePriceMinor: number; max: number; start: number }) {
+export function TradeQuote({ kind, sharePriceMinor, min = 1, max, start }: { kind: "buy" | "sell"; sharePriceMinor: number; min?: number; max: number; start: number }) {
   const [raw, setRaw] = useState(String(start));
   const shares = parseShares(raw) ?? 0;
   const quote = kind === "buy" ? quotePurchase(shares, sharePriceMinor) : quoteSale(shares, sharePriceMinor);
@@ -11,8 +11,8 @@ export function TradeQuote({ kind, sharePriceMinor, max, start }: { kind: "buy" 
   return (
     <>
       <div className="field">
-        <label htmlFor="shares">Anteile (höchstens {new Intl.NumberFormat("de-CH").format(max)})</label>
-        <input id="shares" name="shares" type="number" inputMode="numeric" min={1} max={max} step={1} required value={raw} onChange={(event) => setRaw(event.target.value)} />
+        <label htmlFor="shares">Anteile ({min > 1 ? `mindestens ${min}, ` : ""}höchstens {new Intl.NumberFormat("de-CH").format(max)})</label>
+        <input id="shares" name="shares" type="number" inputMode="numeric" min={min} max={max} step={1} required value={raw} onChange={(event) => setRaw(event.target.value)} />
       </div>
       <table className="sums">
         <tbody>

@@ -8,7 +8,7 @@ const CHF = 100;
 
 // Alle Häuser, Adressen, Namen und Zahlen sind erfunden. Die Rechnung folgt dem Finanz-Exposé vom 2026-11-06:
 // 65 % Hypothek, Nettomiete rund 4,2 % des Kaufpreises, Kosten mit Leerstand, Verwaltung, Unterhalt, Steuern und Rückstellung.
-// Ein Bestandshaus schüttet so rund 2,6 % aus, ein Neubau ab Bezug rund 5,3 %. Ein Anteil kostet CHF 100.
+// Ein Bestandshaus schüttet so rund 2,6 % aus, ein Neubau ab Bezug rund 5,3 %. Ein Anteil kostet CHF 100, ein Direktkauf beginnt bei 10 Anteilen.
 const demoProperties: (typeof properties.$inferInsert)[] = [
   {
     position: 1,

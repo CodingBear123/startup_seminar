@@ -43,6 +43,15 @@
 .site-header nav { display: flex; align-items: center; gap: clamp(0.75rem, 1.5vw, 1.5rem); margin-left: auto; font-weight: 600; }
 .site-header nav a { text-decoration: none; padding-block: 0.4rem; }
 .site-header nav a:hover { text-decoration: underline; }
+.site-header { flex-wrap: wrap; row-gap: 0; padding-bottom: 0; }
+.site-header .chapter-tabs { order: 9; display: block; flex-basis: 100%; min-width: 0; margin: 0; overflow-x: auto; scrollbar-width: none; font-weight: 600; }
+.chapter-tabs ol { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(0.9rem, 2vw, 2rem); }
+.chapter-tabs a { display: block; padding: 0.45rem 0 0.4rem; font-size: 0.9375rem; font-weight: 600; white-space: nowrap; text-decoration: none; color: var(--ink-soft); border-bottom: 3px solid transparent; }
+.chapter-tabs a:hover { color: var(--ink); border-bottom-color: var(--mortar); }
+.chapter-tabs a[aria-current] { color: var(--ink); border-bottom-color: var(--ink); }
+.floorplan-text { display: none !important; }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin-bottom: 1.25rem; }
+.next-chapter { white-space: nowrap; }
 .wordmark { display: inline-flex; align-items: center; gap: 0.55rem; font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; letter-spacing: -0.03em; text-decoration: none; }
 .wordmark-tiles { display: grid; grid-template-columns: repeat(2, 0.55rem); gap: 2px; }
 .wordmark-tiles i { width: 0.55rem; height: 0.55rem; border-radius: 1px; background: var(--enamel); }
@@ -138,18 +147,19 @@
 }
 
 /* Startscreen: Aus der Stadt wird ein Haus */
-.segments { --header: 3.5rem; }
+:root { --header: 5.4rem; }
+.segments > section { scroll-margin-top: var(--header); }
 .hero { position: relative; isolation: isolate; overflow: hidden; min-height: calc(100svh - var(--header)); display: flex; flex-direction: column; background: var(--plaster); color: var(--ink); scroll-margin-top: var(--header); }
 .hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-.hero-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(1.5rem, 4vw, 4rem); align-items: start; width: 100%; max-width: 86rem; margin-inline: auto; padding: clamp(0.75rem, 2svh, 1.5rem) var(--gutter); }
+.hero-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(0.5rem, 1.5svh, 1rem) clamp(1.5rem, 4vw, 4rem); align-items: start; align-content: start; width: 100%; max-width: 86rem; margin-inline: auto; padding: clamp(0.75rem, 2svh, 1.5rem) var(--gutter); }
 .hero-text { padding-top: clamp(0.25rem, 3svh, 2rem); transition: opacity 240ms; }
-.hero h1 { font-size: clamp(1.75rem, min(3.1vw, 5.8svh), 3.25rem); line-height: 1.1; margin-bottom: 1rem; }
+.hero h1 { grid-column: 1 / -1; font-size: clamp(1.75rem, min(2.75vw, 5.8svh), 3.25rem); line-height: 1.1; margin: 0; padding-top: clamp(0.25rem, 1.5svh, 1rem); white-space: nowrap; transition: opacity 240ms; }
 .hero-text p { font-size: clamp(1rem, 1.35vw, 1.2rem); max-width: 48ch; }
 .hero-action { display: grid; justify-items: start; margin-top: 1.25rem; }
 .hero-action > * { grid-area: 1 / 1; }
 .hero-hint { font-weight: 800; }
 .hero-windows { transition: opacity 500ms; }
-.hero-box { position: relative; aspect-ratio: 290 / 344; height: min(calc(100svh - var(--header) - 4.75rem), 54rem); }
+.hero-box { position: relative; aspect-ratio: 290 / 344; height: min(calc(100svh - var(--header) - 4.75rem - min(2.75vw, 5.8svh) * 1.1 - 1rem), 54rem); }
 .hero-windows { position: absolute; inset: 0; }
 /* Beschriftet sind die Fenster auf der Zeichenfläche, damit sie die Kamerafahrt mitmachen. Die Links liegen unsichtbar darüber. */
 .hero-window { position: absolute; display: grid; place-items: center; text-align: center; padding: 0.15rem 0.3rem 0; color: transparent; font-weight: 800; font-size: clamp(0.6875rem, min(1.2vw, 2.2svh), 1.2rem); line-height: 1.1; text-decoration: none; overflow-wrap: normal; hyphens: auto; text-wrap: balance; transition: box-shadow 180ms ease-out, opacity 240ms; }
@@ -157,7 +167,7 @@
 .hero-window:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .hero-ticker { background: var(--ink); transition: opacity 240ms; }
 .hero-ticker .ticker { border-radius: 0; background: transparent; padding-inline: var(--gutter); }
-.hero[data-flying="true"] .hero-text, .hero[data-flying="true"] .hero-ticker, .hero[data-flying="true"] .hero-window { opacity: 0; transition-duration: 200ms; }
+.hero[data-flying="true"] .hero-text, .hero[data-flying="true"] .hero-title, .hero[data-flying="true"] .hero-ticker, .hero[data-flying="true"] .hero-window { opacity: 0; transition-duration: 200ms; }
 @media (scripting: none) {
   .hero-start { display: none; }
   .hero-window { background: var(--bg); color: var(--fg); }
@@ -185,6 +195,7 @@
 .floorplan rect { fill: transparent; stroke: var(--ink); stroke-width: 1; transition: fill 400ms ease-out; }
 .floorplan rect.is-done { fill: var(--ink); }
 .floorplan rect.is-here { fill: var(--own); stroke-width: 1.6; }
+.floorplan rect.floorplan-houses { fill: #8a2c35; stroke: #8a2c35; }
 .floorplan-text { display: grid; justify-items: end; line-height: 1.15; }
 .floorplan-text b { font-weight: 800; font-size: 0.9375rem; white-space: nowrap; }
 .floorplan-text small { font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
@@ -382,13 +393,6 @@
 .competition-text h3 { font-family: var(--font-display); font-size: clamp(1rem, 1.5vw, 1.3rem); letter-spacing: -0.02em; margin-bottom: 0.2rem; }
 .competition-text p { font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.35; }
 
-/* Ziele */
-.road { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin-bottom: 0.75rem; }
-.road i { display: block; height: clamp(1rem, 3.4svh, 2rem); }
-.road-first { background: #55779b; }
-.road-second { background: #3f8577; }
-.timeline { font-size: clamp(1rem, 1.45vw, 1.25rem); }
-.timeline td:last-child { font-weight: 400; }
 
 /* Über uns */
 .about-mission { font-family: var(--font-display); font-size: clamp(1.15rem, min(2.1vw, 4.4svh), 2rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; max-width: 44ch; margin-bottom: clamp(1rem, 3svh, 2rem); }
@@ -409,6 +413,7 @@
 
 @media (max-width: 56rem) {
   .hero-main { grid-template-columns: minmax(0, 1fr); padding-inline: var(--gutter); }
+  .hero h1 { white-space: normal; font-size: clamp(1.75rem, 7vw, 2.5rem); }
   .hero-box { height: auto; width: 100%; }
   .hero-window { font-size: 0.6875rem; }
     .seg-inner { padding-inline: var(--gutter); }

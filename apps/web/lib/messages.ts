@@ -3,6 +3,7 @@ export const BUY_ERRORS: Record<string, string> = {
   name: "Der Name fehlt oder ist zu lang. Gib 2 bis 40 Zeichen ein.",
   formular: "Das Formular ist abgelaufen. Prüfe die Angaben und kaufe nochmals.",
   ausverkauft: "So viele Anteile sind nicht mehr frei. Wähle weniger Anteile.",
+  minimum: "Ein Direktkauf beginnt bei CHF 1'000. Für kleinere Beträge starte einen Sparplan ab CHF 50 im Monat.",
 };
 
 export const SAVINGS_ERRORS: Record<string, string> = {

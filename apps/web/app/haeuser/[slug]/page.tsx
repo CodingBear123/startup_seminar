@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MANAGEMENT_FEE_BP, distributionBreakdown, distributionYieldBp, earnsRent, formatMoney, formatPercent, sharesAvailable, totalShares } from "@seminar/domain";
+import { MANAGEMENT_FEE_BP, distributionBreakdown, distributionYieldBp, earnsRent, formatMoney, formatPercent, sharesAvailable, totalShares, minimumPurchaseShares } from "@seminar/domain";
 import { Calculator } from "@/components/calculator";
 import { Doorbell, FallingHouse, ageText, fundedPercent, minimumPercent, statusText } from "@/components/house";
 import { SAVINGS_ERRORS } from "@/lib/messages";
@@ -24,7 +24,8 @@ export default async function HousePage({ params, searchParams }: Props) {
   const [ownShares, investor] = await Promise.all([getSharesHeld(property.id), getInvestor()]);
   const available = sharesAvailable(property);
   const breakdown = distributionBreakdown(property);
-  const maxShares = Math.min(available, 200);
+  const minShares = minimumPurchaseShares(property);
+  const maxShares = Math.max(Math.min(available, 200), minShares);
   const { fehler } = await searchParams;
   const savingsError = typeof fehler === "string" ? SAVINGS_ERRORS[fehler] : undefined;
   const isNew = property.kind === "neubau";
@@ -50,7 +51,7 @@ export default async function HousePage({ params, searchParams }: Props) {
           <p className="yield"><strong>{formatPercent(distributionYieldBp(property))}</strong> Ausschüttung pro Jahr{isNew ? ` ab Bezug ${property.builtYear}` : ""}, vor Steuern</p>
 
           {available > 0 ? (
-            <Calculator slug={property.slug} house={property} maxShares={maxShares} startShares={1} />
+            <Calculator slug={property.slug} house={property} minShares={minShares} maxShares={maxShares} startShares={minShares} />
           ) : (
             <p className="callout">Alle Anteile sind verkauft. <Link href="/haeuser">Andere Häuser ansehen</Link></p>
           )}
@@ -61,8 +62,8 @@ export default async function HousePage({ params, searchParams }: Props) {
           {available > 0 ? (
             <form action={savingsPlanAction} className="savings" id="sparplan">
               <input type="hidden" name="slug" value={property.slug} />
-              <h2>Oder jeden Monat ein Stück mehr</h2>
-              <p>Mit dem Sparplan kauft deine Rate jeden Monat Anteile an {property.name}, mit nur 1 % Gebühr.</p>
+              <h2>Oder mit kleinem Betrag: der Sparplan</h2>
+              <p>Ab CHF 50 im Monat kauft deine Rate laufend Anteile an {property.name}, mit nur 1 % Gebühr.</p>
               {savingsError ? <p className="callout" role="alert">{savingsError}</p> : null}
               <fieldset className="savings-rates">
                 <legend>Rate pro Monat</legend>

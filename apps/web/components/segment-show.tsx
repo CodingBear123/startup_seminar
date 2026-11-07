@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { FLOOR_PLAN } from "@/lib/house-plan";
+import { FLOOR_PLAN, HOUSES_SLOT } from "@/lib/house-plan";
 import { CHAPTERS } from "@/lib/pitch";
 import { heroBridge } from "./show-bridge";
 
@@ -71,6 +71,7 @@ function FloorPlan({ active }: { active: number }) {
             className={index + 1 === active ? "is-here" : index + 1 < active ? "is-done" : undefined}
           />
         ))}
+        <rect x={1 + HOUSES_SLOT.column * 13} y={12 + HOUSES_SLOT.floor * 10} width="10" height="8" className="floorplan-houses" />
       </svg>
     </a>
   );
@@ -140,8 +141,10 @@ export function SegmentShow() {
       }
       setActive(target);
       void run(async () => {
-        if (transition.current === "blende" || !hero) {
-          if (target !== 0 && hero?.stage() === "city") await hero.assemble();
+        // Kommt man über einen Link mitten in die Seite, steht oben noch die Stadt. Dann blendet es über, statt erst das Haus zu bauen.
+        const cityAbove = from !== 0 && hero?.stage() === "city";
+        if (transition.current === "blende" || !hero || cityAbove) {
+          if (target !== 0 && !cityAbove && hero?.stage() === "city") await hero.assemble();
           const color = getComputedStyle(section).getPropertyValue("--bg").trim() || "#f3f5f1";
           await colorFade(color, arrive);
           return;
@@ -215,14 +218,24 @@ export function SegmentShow() {
     };
 
     window.addEventListener("keydown", onKey);
-    document.addEventListener("click", onClick);
+    // In der Capture-Phase, damit Next.js die Tabs nicht selbst als Seitenwechsel behandelt.
+    document.addEventListener("click", onClick, true);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener("keydown", onKey);
-      document.removeEventListener("click", onClick);
+      document.removeEventListener("click", onClick, true);
     };
   }, []);
+
+  // Der Tab des sichtbaren Abschnitts ist markiert.
+  useEffect(() => {
+    const id = active > 0 ? CHAPTERS[active - 1]?.id : undefined;
+    for (const tab of document.querySelectorAll<HTMLAnchorElement>(".chapter-tabs a")) {
+      if (tab.dataset.goto === id) tab.setAttribute("aria-current", "location");
+      else tab.removeAttribute("aria-current");
+    }
+  }, [active]);
 
   useEffect(() => {
     if (!notice) return;

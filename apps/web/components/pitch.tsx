@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { BRAND } from "@/lib/brand";
-import { CONTACT, FOUR_PS, MARKET, MARKET_SOURCE, TEAM, TIMELINE } from "@/lib/pitch";
+import { CONTACT, FOUR_PS, MARKET, MARKET_SOURCE, TEAM } from "@/lib/pitch";
 import { CompetitionCross } from "./competition-cross";
 import { CountUp } from "./count-up";
 import { Segment } from "./segment";
@@ -41,30 +41,8 @@ export function Market() {
 
 export function Competition() {
   return (
-    <Segment id="wettbewerb" title="Dein gewähltes Haus, ab CHF&nbsp;100">
+    <Segment id="wettbewerb" title="Dein gewähltes Haus, ab CHF&nbsp;1&apos;000">
       <CompetitionCross />
-    </Segment>
-  );
-}
-
-export function Timeline() {
-  return (
-    <Segment id="ziele" title="Unsere Ziele für 2027">
-      <div className="road" role="img" aria-label="Ein Weg aus zwölf Steinen, ein Stein pro Monat 2027">
-        {Array.from({ length: 12 }, (_, index) => <i key={index} data-in="fade" style={order(index * 0.5)} className={index < 6 ? "road-first" : "road-second"} />)}
-      </div>
-      <div className="scroll-x">
-        <table className="compare timeline">
-          <thead>
-            <tr><th scope="col"><span className="sr-only">Bereich</span></th><th scope="col">Erstes Halbjahr</th><th scope="col">Zweites Halbjahr</th></tr>
-          </thead>
-          <tbody>
-            {TIMELINE.map((row, index) => (
-              <tr key={row.area} data-in="rise" style={order(index + 3)}><th scope="row">{row.area}</th><td>{row.first}</td><td>{row.second}</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
     </Segment>
   );
 }

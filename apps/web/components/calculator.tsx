@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { BUY_FEE_BP, annualEarningsMinor, formatMoney, formatPercent, monthlyEarningsMinor, quotePurchase, type HouseFinance } from "@seminar/domain";
 
-export function Calculator({ slug, house, maxShares, startShares }: { slug: string; house: HouseFinance; maxShares: number; startShares: number }) {
+export function Calculator({ slug, house, minShares, maxShares, startShares }: { slug: string; house: HouseFinance; minShares: number; maxShares: number; startShares: number }) {
   const [shares, setShares] = useState(startShares);
   const quote = quotePurchase(shares, house.sharePriceMinor);
 
@@ -15,7 +15,7 @@ export function Calculator({ slug, house, maxShares, startShares }: { slug: stri
         id="anteile"
         name="anteile"
         type="range"
-        min={1}
+        min={minShares}
         max={maxShares}
         step={1}
         value={shares}

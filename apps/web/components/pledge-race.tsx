@@ -15,7 +15,7 @@ const RESERVED_DAYS = 30;
 const START_SHARE = 0.06;
 const OWN_TILE = "#ffd21f";
 
-const AMOUNTS = [100, 100, 200, 300, 500, 500, 1000, 2000, 5000];
+const AMOUNTS = [1000, 1000, 1000, 2000, 2000, 3000, 5000, 10_000];
 const PEOPLE = ["L. M.", "S. B.", "A. K.", "T. R.", "N. F.", "J. H.", "C. W.", "E. S.", "M. G.", "R. Z.", "D. P.", "I. O."];
 const TOWNS = ["Bern", "Basel", "Zug", "Aarau", "Luzern", "Chur", "Thun", "Olten", "Zürich", "Biel"];
 

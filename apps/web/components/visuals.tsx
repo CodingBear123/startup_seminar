@@ -90,28 +90,28 @@ export function SwissMap({ houses }: { houses: { slug: string; name: string; cit
   );
 }
 
-const MASS_COLS = 25;
-const MASS_ROWS = 40;
-/** 1'000 Steine als ein einziger Pfad, damit die Seite flüssig bleibt. */
+const MASS_COLS = 10;
+const MASS_ROWS = 10;
+/** 100 Steine als ein einziger Pfad, damit die Seite flüssig bleibt. */
 const MASS_PATH = Array.from({ length: MASS_COLS * MASS_ROWS }, (_, index) => `M${(index % MASS_COLS) * 5} ${Math.floor(index / MASS_COLS) * 5}h4v4h-4z`).join("");
 
-/** Ein Stein entspricht CHF 100: So viele braucht es beim Miteigentum ab CHF 100'000 und so viele bei uns. */
+/** Ein Stein entspricht CHF 1'000: So viele braucht es beim Miteigentum ab CHF 100'000 und so viele bei uns. */
 export function EntryStack() {
   return (
-    <figure className="entry" aria-label="Für CHF 100'000 Einstieg braucht es 1'000 Steine, bei uns einen einzigen.">
+    <figure className="entry" aria-label="Für CHF 100'000 Einstieg braucht es 100 Steine, bei uns einen einzigen.">
       <div className="entry-side">
         <svg className="entry-mass entry-tile" viewBox={`0 0 ${MASS_COLS * 5 - 1} ${MASS_ROWS * 5 - 1}`} aria-hidden="true">
           <path d={MASS_PATH} />
         </svg>
-        <p><strong>1&apos;000 Steine</strong> Ab CHF 100&apos;000</p>
+        <p><strong>100 Steine</strong> Ab CHF 100&apos;000</p>
       </div>
       <div className="entry-side">
         <svg className="entry-mass entry-tile entry-one" viewBox={`0 0 ${MASS_COLS * 5 - 1} ${MASS_ROWS * 5 - 1}`} aria-hidden="true">
           <rect x="0" y={MASS_ROWS * 5 - 5} width="4" height="4" className="entry-own" />
         </svg>
-        <p><strong>1 Stein</strong> Bei uns, ab CHF 100</p>
+        <p><strong>1 Stein</strong> Bei uns, ab CHF 1&apos;000</p>
       </div>
-      <figcaption>Ein Stein steht für CHF 100.</figcaption>
+      <figcaption>Ein Stein steht für CHF 1&apos;000.</figcaption>
     </figure>
   );
 }

@@ -8,7 +8,7 @@ const waitForHydration = (page: Page) =>
 
 test("Startseite zeigt die Häuser", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Mehrfamilienhaus");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Ab CHF 50 im Monat");
   await expect(page.getByRole("link", { name: /Lindenhof/ }).first()).toBeVisible();
 });
 
@@ -31,7 +31,7 @@ test("Klick auf ein Inserat startet die Zusagen, danach fliessen die Zahlungen",
 
 test("Die Pitch-Abschnitte stehen auf der Startseite", async ({ page }) => {
   await page.goto("/");
-  for (const name of ["Unsere Marketingstrategie", "Der Markt ist gross und wächst", "Unsere Ziele für 2027", "Über uns"]) {
+  for (const name of ["Unsere Marketingstrategie", "Der Markt ist gross und wächst", "Über uns"]) {
     await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
   }
   await expect(page.getByText("Linus Schmucki")).toBeVisible();
@@ -82,7 +82,7 @@ test("Stadt wird Haus, Fenster und Pfeiltasten führen durch die Abschnitte", as
 
   // Das kleine Haus in der Kopfzeile zeigt das Kapitel und führt zurück. Nach dem letzten Kapitel endet die Fahrt beim ganzen Haus.
   await windows.getByRole("link", { name: "Über uns" }).click();
-  await expect(page.getByRole("link", { name: /Du bist hier: Über uns, Kapitel 9 von 9/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Du bist hier: Über uns, Kapitel 8 von 8/ })).toBeVisible();
   await expect(page.locator("#ueber-uns")).toHaveClass(/is-active/, { timeout: 4000 });
   await expect(page.locator(".flight.is-on")).toHaveCount(0, { timeout: 4000 });
   await page.keyboard.press("ArrowDown");
@@ -138,26 +138,31 @@ test("Kaufen, Miete verdienen, verkaufen und zurücksetzen", async ({ page }) =>
   await page.getByRole("button", { name: "Anteile kaufen" }).click();
 
   await expect(page.getByRole("heading", { name: "Anteile an Lindenhof kaufen" })).toBeVisible();
-  await expect(page.getByLabel(/^Anteile/)).toHaveValue("1");
-  await expect(page.getByRole("row", { name: /Du bezahlst/ })).toContainText("101.50");
-  await page.getByLabel(/^Anteile/).fill("5");
-  await expect(page.getByRole("row", { name: /Du bezahlst/ })).toContainText("507.50");
+  await expect(page.getByLabel(/^Anteile/)).toHaveValue("10");
+  await expect(page.getByRole("row", { name: /Du bezahlst/ })).toContainText("1'015.00");
+  await page.getByLabel(/^Anteile/).fill("15");
+  await expect(page.getByRole("row", { name: /Du bezahlst/ })).toContainText("1'522.50");
   await page.getByLabel("Dein Name auf dem Klingelschild").fill("Testperson");
   await page.getByRole("button", { name: "Anteile kaufen" }).click();
 
   await expect(page).toHaveURL(/\/portfolio/);
-  const drop = page.getByRole("dialog", { name: /Zahlung eingegangen: 5 Anteile an Lindenhof/ });
+  const drop = page.getByRole("dialog", { name: /Zahlung eingegangen: 15 Anteile an Lindenhof/ });
   await expect(drop).toBeVisible();
   await expect(drop.getByText("1'750'000.00 bezahlt")).toBeVisible();
   await drop.getByRole("button", { name: "Weiter zum Portfolio" }).click();
   await expect(drop).toHaveCount(0);
   await expect(page).toHaveURL("/portfolio");
-  await expect(page.getByRole("status")).toContainText("5 Anteile an Lindenhof gekauft");
+  await expect(page.getByRole("status")).toContainText("15 Anteile an Lindenhof gekauft");
   await expect(page.getByTestId("earned")).toHaveText("CHF 0.00");
 
   await page.getByRole("button", { name: "Ein Jahr vorspulen" }).click();
   await expect(page.getByRole("status")).toContainText("Ein Jahr später, Anfang 2028");
-  await expect(page.getByTestId("earned")).toHaveText("CHF 12.99");
+  await expect(page.getByTestId("earned")).toHaveText("CHF 38.98");
+
+  // Nach der Investition geht es mit einem Klick zurück in die Präsentation.
+  await page.getByRole("link", { name: "Weiter zu «Kosten»" }).click();
+  await expect(page).toHaveURL(/\/#kosten$/);
+  await expect(page.getByRole("heading", { level: 2, name: "Was dich das kostet und was es dir bringt" })).toBeInViewport();
 
   await page.goto("/haeuser/lindenhof");
   await expect(page.getByText("Testperson (du)")).toBeVisible();
@@ -167,7 +172,7 @@ test("Kaufen, Miete verdienen, verkaufen und zurücksetzen", async ({ page }) =>
   await expect(page.getByRole("row", { name: /Du erhältst/ })).toContainText("199.00");
   await page.getByRole("button", { name: "Anteile verkaufen" }).click();
   await expect(page.getByRole("status")).toContainText("2 Anteile an Lindenhof verkauft");
-  await expect(page.getByTestId("earned")).toHaveText("CHF 12.99");
+  await expect(page.getByTestId("earned")).toHaveText("CHF 38.98");
 
   await page.getByRole("button", { name: "Demo zurücksetzen" }).click();
   await expect(page).toHaveURL("/");
@@ -178,11 +183,11 @@ test("Kaufen, Miete verdienen, verkaufen und zurücksetzen", async ({ page }) =>
 test("Ohne Bewegung bleibt das Haus sichtbar und der Kauf läuft ohne Zwischenbild", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/haeuser/lindenhof/kaufen");
-  await page.getByLabel(/^Anteile/).fill("5");
+  await page.getByLabel(/^Anteile/).fill("12");
   await page.getByLabel("Dein Name auf dem Klingelschild").fill("Testperson");
   await page.getByRole("button", { name: "Anteile kaufen" }).click();
 
-  await expect(page.getByRole("status")).toContainText("5 Anteile an Lindenhof gekauft");
+  await expect(page.getByRole("status")).toContainText("12 Anteile an Lindenhof gekauft");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Demo zurücksetzen" }).click();
@@ -206,4 +211,16 @@ test("Sparplan kauft im vorgespulten Jahr Anteile, der Neubau schüttet ab Bezug
   await page.getByRole("button", { name: "Sparplan beenden" }).click();
   await expect(page.getByText(/Sparplan: CHF/)).toHaveCount(0);
   await page.getByRole("button", { name: "Demo zurücksetzen" }).click();
+});
+
+test("Die Tabs oben führen von jeder Seite in einen Abschnitt", async ({ page }) => {
+  await page.goto("/haeuser/lindenhof");
+  const tabs = page.getByRole("navigation", { name: "Abschnitte der Präsentation" });
+  await tabs.getByRole("link", { name: "Wettbewerb" }).click();
+  await expect(page).toHaveURL(/\/#wettbewerb$/);
+  await expect(page.getByRole("heading", { level: 2, name: /Dein gewähltes Haus/ })).toBeInViewport();
+  await waitForHydration(page);
+  await tabs.getByRole("link", { name: "Markt" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Der Markt ist gross und wächst" })).toBeInViewport();
+  await expect(tabs.getByRole("link", { name: "Markt" })).toHaveAttribute("aria-current", "location");
 });

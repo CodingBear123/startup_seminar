@@ -25,7 +25,7 @@ export async function buyAction(form: FormData) {
   if (!UUID.test(requestKey)) back("formular");
 
   const result = await buyShares({ requestKey, slug, shares: shares!, displayName });
-  if (!result.ok) back(result.error === "not_enough_shares" ? "ausverkauft" : "anteile");
+  if (!result.ok) back(result.error === "not_enough_shares" ? "ausverkauft" : result.error === "below_minimum" ? "minimum" : "anteile");
 
   revalidatePath("/", "layout");
   redirect(`/portfolio?gekauft=${encodeURIComponent(slug)}&anteile=${shares}`);

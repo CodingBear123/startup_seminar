@@ -25,6 +25,8 @@ export const MANAGEMENT_FEE_BP = 75;
 export const WITHHOLDING_TAX_BP = 3500;
 /** Mindestrate im Sparplan in Rappen. */
 export const SAVINGS_MINIMUM_MINOR = 5_000;
+/** Mindesteinsatz beim Direktkauf. Kleiner geht es nur mit dem Sparplan. */
+export const PURCHASE_MINIMUM_MINOR = 100_000;
 /** Die Demo beginnt Anfang 2027, jedes Vorspulen ist ein Jahr. */
 export const SIMULATION_START_YEAR = 2027;
 
@@ -44,7 +46,7 @@ export interface Funding {
 }
 
 export type FundingStatus = "collecting" | "minimum_reached" | "fully_funded";
-export type TradeError = "invalid_shares" | "not_enough_shares";
+export type TradeError = "invalid_shares" | "not_enough_shares" | "below_minimum";
 
 function percentOf(amountMinor: number, bp: number): number {
   return Math.round((amountMinor * bp) / 10_000);
@@ -118,9 +120,16 @@ export function sharesAvailable(funding: Funding): number {
   return Math.max(funding.sharesOffered - funding.sharesSold, 0);
 }
 
-export function checkPurchase(shares: number, funding: Funding): TradeError | null {
+/** Kleinste Anzahl Anteile für einen Direktkauf. Ist weniger frei, darf man den Rest kaufen. */
+export function minimumPurchaseShares(funding: Funding & { sharePriceMinor: number }): number {
+  return Math.max(Math.min(Math.ceil(PURCHASE_MINIMUM_MINOR / funding.sharePriceMinor), sharesAvailable(funding)), 1);
+}
+
+export function checkPurchase(shares: number, funding: Funding & { sharePriceMinor?: number }): TradeError | null {
   if (!Number.isInteger(shares) || shares < 1) return "invalid_shares";
-  return shares > sharesAvailable(funding) ? "not_enough_shares" : null;
+  if (shares > sharesAvailable(funding)) return "not_enough_shares";
+  if (funding.sharePriceMinor && shares < minimumPurchaseShares({ ...funding, sharePriceMinor: funding.sharePriceMinor })) return "below_minimum";
+  return null;
 }
 
 export function checkSale(shares: number, sharesHeld: number): TradeError | null {

@@ -85,6 +85,10 @@ describe("Kauf und Verkauf", () => {
     expect(checkPurchase(10, funding)).toBeNull();
     expect(checkPurchase(11, funding)).toBe("not_enough_shares");
     expect(checkPurchase(0, funding)).toBe("invalid_shares");
+    expect(checkPurchase(9, { ...funding, sharesOffered: 100, sharePriceMinor: 10_000 })).toBe("below_minimum");
+    expect(checkPurchase(10, { ...funding, sharesOffered: 100, sharePriceMinor: 10_000 })).toBeNull();
+    // Sind nur noch 3 Anteile frei, darf man diesen Rest kaufen.
+    expect(checkPurchase(3, { ...funding, sharesSold: 97, sharesOffered: 100, sharePriceMinor: 10_000 })).toBeNull();
   });
 
   it("lehnt Verkäufe über den eigenen Bestand hinaus ab", () => {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { FLOOR_PLAN } from "@/lib/house-plan";
+import { FLOOR_PLAN, HOUSES_SLOT } from "@/lib/house-plan";
 import { PALETTES, buildFacade, buildHeroFacade, mortar, pieceFill, rng, type Piece } from "@/lib/facade";
 import { heroBridge } from "./show-bridge";
 import { Ticker } from "./ticker";
@@ -29,9 +29,13 @@ const WINDOWS = FLOOR_PLAN.map(({ chapter, floor, column }) => ({
   y: FIRST_Y + floor * PITCH_Y,
 }));
 
+// Das Fenster nach dem letzten Kapitel führt zu den Häusern.
+const HOUSES_WINDOW = { x: FIRST_X + HOUSES_SLOT.column * PITCH_X, y: FIRST_Y + HOUSES_SLOT.floor * PITCH_Y };
+
 const CAST = 7;
 const CAST_COLOR = "rgba(22, 32, 43, 0.2)";
 const DOOR = "#8a2c35";
+const ENTRANCE = "#2f3a42";
 const PLASTER = "#f3f5f1";
 const DOOR_LABEL = "Häuser ansehen";
 const CITY_PALETTES = ["verdigris", "brick", "slate", "ochre"];
@@ -68,7 +72,8 @@ function heroFacade() {
     HOUSE_H,
     [
       ...WINDOWS.map((w) => ({ id: w.chapter.id, fill: w.chapter.bg, x: w.x, y: w.y, w: WINDOW_W, h: WINDOW_H })),
-      { id: "door", fill: DOOR, x: DOOR_X, y: DOOR_Y, w: DOOR_W, h: DOOR_H },
+      { id: "haeuser", fill: DOOR, x: HOUSES_WINDOW.x, y: HOUSES_WINDOW.y, w: WINDOW_W, h: WINDOW_H },
+      { id: "door", fill: ENTRANCE, x: DOOR_X, y: DOOR_Y, w: DOOR_W, h: DOOR_H },
     ],
     ROOF_H,
   );
@@ -240,7 +245,7 @@ export function HeroCity() {
         }
         return lines;
       };
-      labels = new Map([...WINDOWS.map((w) => [w.chapter.id, fit(w.chapter.label.replace(/ (\S{1,2})$/, "\u00A0$1"), 760)] as const), ["door", fit(DOOR_LABEL, 1000)] as const]);
+      labels = new Map([...WINDOWS.map((w) => [w.chapter.id, fit(w.chapter.label.replace(/ (\S{1,2})$/, "\u00A0$1"), 760)] as const), ["door", fit(DOOR_LABEL, 760)] as const]);
     };
 
     const layout = () => {
@@ -400,10 +405,10 @@ export function HeroCity() {
           if (left > viewW || top > viewH || left + w < 0 || top + h < 0) continue;
           drawLabel(ctx, labels.get(item.chapter.id) ?? [], item.chapter.fg, left + w / 2, top + h / 2, w, viewW, labelAlpha);
         }
-        const left = placeX(DOOR_X);
-        const top = placeY(DOOR_Y);
-        const w = DOOR_W * px;
-        if (left < viewW && top < viewH && left + w > 0) drawLabel(ctx, labels.get("door") ?? [], "#ffffff", left + w / 2, top + (DOOR_H * px) / 2, WINDOW_W * px, viewW, labelAlpha);
+        const left = placeX(HOUSES_WINDOW.x);
+        const top = placeY(HOUSES_WINDOW.y);
+        const w = WINDOW_W * px;
+        if (left < viewW && top < viewH && left + w > 0) drawLabel(ctx, labels.get("door") ?? [], "#ffffff", left + w / 2, top + (WINDOW_H * px) / 2, w, viewW, labelAlpha);
       }
     };
 
@@ -536,8 +541,8 @@ export function HeroCity() {
         <canvas ref={canvas} className="hero-canvas" aria-hidden="true" />
 
         <div className="hero-main">
+          <h1 id="start-title" className="hero-title">Ab CHF&nbsp;50 im Monat zum Immobilieninvestor.</h1>
           <div className="hero-text">
-            <h1 id="start-title">Investiere ab CHF&nbsp;100 in ein Schweizer Mehr&shy;familien&shy;haus, nicht erst ab CHF&nbsp;100&apos;000.</h1>
             <p>Knapp zwei Drittel der Haushalte in der Schweiz (64 %) wohnen zur Miete und profitieren nicht von steigenden Immobilienwerten. Hier wählst du das Haus selbst und erhältst deinen Teil der Mieten und des Wertzuwachses.</p>
             <div className="hero-action">
               <button type="button" className="button hero-start" onClick={() => void heroBridge.current?.assemble()}>Häuser ansehen</button>
@@ -557,7 +562,7 @@ export function HeroCity() {
                   {chapter.label}
                 </a>
               ))}
-              <Link href="/haeuser" className="hero-window hero-door" style={{ ...position(DOOR_X, DOOR_Y, DOOR_W, DOOR_H), "--bg": DOOR, "--fg": "#ffffff" } as CSSProperties}>
+              <Link href="/haeuser" className="hero-window hero-door" style={{ ...position(HOUSES_WINDOW.x, HOUSES_WINDOW.y, WINDOW_W, WINDOW_H), "--bg": DOOR, "--fg": "#ffffff" } as CSSProperties}>
                 {DOOR_LABEL}
               </Link>
             </nav>
