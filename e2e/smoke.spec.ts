@@ -91,6 +91,24 @@ test("Stadt wird Haus, Fenster und Pfeiltasten führen durch die Abschnitte", as
   await expect(page.getByRole("link", { name: /Du bist hier: Übersicht/ })).toBeVisible();
 });
 
+test("Klick auf ein Haus klappt die Fassade auf, Klick im Kreuz zeigt den Anbieter", async ({ page }) => {
+  await page.goto("/");
+  await waitForHydration(page);
+  const houses = page.locator("#haeuser");
+  await houses.getByRole("link", { name: /Fassade von Lindenhof/ }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(houses.getByRole("heading", { name: "Lindenhof" })).toBeVisible();
+  await expect(houses.getByText("12 Wohnungen")).toBeVisible();
+  await houses.getByRole("button", { name: "Zurück zur Karte" }).click();
+  await expect(houses.getByRole("heading", { name: "Lindenhof" })).toHaveCount(0);
+
+  const rivals = page.locator("#wettbewerb");
+  await rivals.getByRole("button", { name: "Crowdhouse", exact: true }).click();
+  await expect(rivals.getByText("CHF 100'000")).toBeVisible();
+  await rivals.getByRole("button", { name: "Tessera" }).click();
+  await expect(rivals.getByRole("heading", { name: "Unser Unterschied" })).toBeVisible();
+});
+
 test("Herz zählt die Merkliste, Filter blendet Inserate aus, Suche filtert die Häuser", async ({ page }) => {
   await page.goto("/");
   await waitForHydration(page);

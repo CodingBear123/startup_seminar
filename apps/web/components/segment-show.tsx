@@ -60,7 +60,7 @@ function FloorPlan({ active }: { active: number }) {
         </span>
       ) : null}
       <svg viewBox="0 0 38 40" aria-hidden="true">
-        <path d="M0 10V6h4V3h4V0h22v3h4v3h4v4z" className="floorplan-roof" />
+        <path d="M0 7h38v3H0zM27 1h8v6h-8z" className="floorplan-roof" />
         {FLOOR_PLAN.map((item, index) => (
           <rect
             key={item.chapter.id}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { HeroCity } from "@/components/hero-city";
-import { Street } from "@/components/house";
+import { HouseExplorer } from "@/components/house-explorer";
 import { About, Competition, FourPs, Market, Timeline } from "@/components/pitch";
 import { PledgeRace } from "@/components/pledge-race";
 import { Segment } from "@/components/segment";
@@ -41,10 +41,9 @@ export default async function Home() {
       <PledgeRace />
 
       <Segment id="haeuser" title="Die Häuser">
-        <div className="map-street">
+        <HouseExplorer properties={properties}>
           <SwissMap houses={properties.map(({ slug, name, city }) => ({ slug, name, city }))} />
-          <Street properties={properties} />
-        </div>
+        </HouseExplorer>
       </Segment>
 
       <Segment id="kosten" title="Was dich das kostet und was es dir bringt">

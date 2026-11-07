@@ -19,13 +19,13 @@ export function PaymentDrop({ property, shares, ownShares }: { property: Propert
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const before = Math.max(0, property.sharesSold - shares);
-  const { floors, unitsPerFloor, sharesOffered, sharesMinimum, sharePriceMinor } = property;
-  const filledBefore = filledTiles(floors, unitsPerFloor, before, sharesOffered);
-  const filledAfter = filledTiles(floors, unitsPerFloor, property.sharesSold, sharesOffered);
+  const { floors, unitsPerFloor, palette, sharesOffered, sharesMinimum, sharePriceMinor } = property;
+  const filledBefore = filledTiles(floors, unitsPerFloor, palette, before, sharesOffered);
+  const filledAfter = filledTiles(floors, unitsPerFloor, palette, property.sharesSold, sharesOffered);
   const plan = fallPlan(Math.max(1, filledAfter - filledBefore));
   const landing = START_DELAY + plan.landing;
   const reachedMinimum = before < sharesMinimum && property.sharesSold >= sharesMinimum;
-  const perTile = sharesPerTile(floors, unitsPerFloor, sharesOffered);
+  const perTile = sharesPerTile(floors, unitsPerFloor, palette, sharesOffered);
   const current = Math.round(before + (property.sharesSold - before) * shown);
 
   useEffect(() => {

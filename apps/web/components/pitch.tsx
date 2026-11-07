@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { BRAND } from "@/lib/brand";
-import { COMPETITION_TEXT, COMPETITORS, CONTACT, FOUR_PS, MARKET, MARKET_SOURCE, TEAM, TIMELINE } from "@/lib/pitch";
+import { CONTACT, FOUR_PS, MARKET, MARKET_SOURCE, TEAM, TIMELINE } from "@/lib/pitch";
+import { CompetitionCross } from "./competition-cross";
 import { CountUp } from "./count-up";
 import { Segment } from "./segment";
 import { TeamTiles } from "./visuals";
@@ -39,32 +40,9 @@ export function Market() {
 }
 
 export function Competition() {
-  const flyIn = COMPETITORS.filter((item) => !item.own).length;
-  let next = 0;
   return (
     <Segment id="wettbewerb" title="Dein gewähltes Bestandshaus, mit tiefem Einstieg">
-      <div className="competition">
-        <div className="cross-wrap">
-          <p className="cross-y">Eigentum an einem selbst gewählten, vermieteten Haus</p>
-          <div className="cross" role="img" aria-label={`Positionierungskreuz. ${COMPETITORS.map((c) => c.name).join(", ")}. ${BRAND} steht oben rechts: gewähltes Bestandshaus und tiefer Einstieg.`}>
-            {COMPETITORS.map((item) => {
-              const index = item.own ? flyIn + 2 : next++;
-              const style = { left: `${item.x}%`, top: `${item.y}%`, "--i": index } as CSSProperties;
-              return <span key={item.name} data-in="fade" className={item.own ? "cross-point is-own" : "cross-point"} style={style}>{item.name}</span>;
-            })}
-          </div>
-          <p className="cross-y cross-y-low">Neubau, Kredit oder kein gewähltes Haus</p>
-          <p className="cross-x"><span>Hoher Einstieg</span><span>Tiefer Einstieg</span></p>
-        </div>
-        <div className="competition-text">
-          {COMPETITION_TEXT.map((item, index) => (
-            <div key={item.title} data-in="rise" style={order(index + 3)}>
-              <h3>{item.title}</h3>
-              <p>{item.text}</p>
-            </div>
-          ))}
-        </div>
-      </div>
+      <CompetitionCross />
     </Segment>
   );
 }

@@ -18,7 +18,13 @@ Eine Tessera ist ein Steinchen eines Mosaiks. Für den Pitch sorgen die Übergä
 
 **Bewegung.** Alle Eintritte sind dieselbe Bewegung: kurz von unten einblenden, nie drehen oder federn. Häuser wachsen Reihe für Reihe. Animiert werden nur Durchsichtigkeit und Lage oder eine Zeichenfläche, nie viele einzelne SVG-Elemente.
 
-**Steine.** Sie liegen auf einem strengen Raster mit gleicher Fuge, ohne Zufallsversatz. Die Wandfarbe folgt einem festen Muster, Fenster und Türen sind geschlossene Flächen in einem Ton. Das Vorbild ist die Zürcher Konkrete Kunst, etwa die Farbraster von Richard Paul Lohse. Steine sind kantig, Flächen haben 2 px Radius.
+**Steine.** Ein Haus ist ein Mosaik aus Formen eines heutigen Wohnbaus: Platten oder Backstein in der Wand, Attika und Flachdach, grosse Fenster, Geländer, Sonnenstoren. Zwischen den Stücken liegt überall derselbe Grund, er ist die Fläche unter den Stücken. Pro Fassadenfarbe gibt es einen Haustyp: Balkone und Storen, Backstein mit Dachgarten, Fensterbänder, Holzschalung mit französischen Balkonen (`apps/web/lib/facade.ts`). Dieselben Formen zeichnen die Häuser als SVG und auf der Zeichenfläche und auch die kleinen Bilder der Schritte. Flächen der Oberfläche haben 2 px Radius.
+
+**Das Menü-Haus.** Es ist das Detailreichste auf der Seite und soll herausstechen: feine Kacheln, dunkle Fugen, Solarpanels und Liftaufbau auf dem Flachdach, Sonnenstoren, Balkone mit Geländer und Pflanzkästen, Schaufenster und ein Vordach beim Eingang. Das Licht fällt von oben links, das Haus wirft einen harten Schatten. Die Kapitelflächen selbst bleiben einfarbig, damit die Kamerafahrt nahtlos in die Farbe des Kapitels übergeht. Ihre Tiefe verschwindet beim Hineinfahren.
+
+**Die Häuser im Pitch.** Ein Klick auf ein Haus oder einen Punkt auf der Karte klappt die Fassade wie bei einem Puppenhaus auf und zeigt die Wohnungen, die Karte weicht den Angaben zum Haus. Die Möbel sind nur Bild, pro Wohnung gibt es keine Daten. Auf dem Handy führt der Klick direkt zum Haus.
+
+**Der Wettbewerb.** Die Anbieter im Kreuz lassen sich anklicken. Gelb bleibt dem Eigenen vorbehalten, die Auswahl zeigt deshalb ein Ring.
 
 **Steinchen als Bedeutung.** In den Inseraten und auf Häusern sind ausgefüllte Steinchen weiterhin Zahlungen und umrandete Zusagen. Im Kostenvergleich steht ein Stein für CHF 2'000. Gelb gehört nur dem Eigenen. Auf dem Startscreen, in Übergängen und bei den Team-Bildern sind Steinchen Dekoration.
 
@@ -38,7 +44,7 @@ Alle Werte stehen als CSS-Variablen in `apps/web/app/globals.css`, die Farben de
 | Messing | `#c2a868` | Abzeichen, Kartenpunkte, die eigene Marke im Wettbewerb |
 | Eigenes Steinchen | `#ffd21f` | Nur für Eigenes |
 
-Noch nicht bezahlte Steine sind ein blasser Schatten ihrer Fassadenfarbe. Die Abschnitte wechseln zwischen Verputz und Emailblau, jeweils mit einer Textfarbe mit mindestens 4.5:1 Kontrast. Die Farben der Fassaden stehen in `apps/web/components/mosaic.tsx`.
+Noch nicht bezahlte Steine sind ein blasser Schatten ihrer Fassadenfarbe. Die Abschnitte wechseln zwischen Verputz und Emailblau, jeweils mit einer Textfarbe mit mindestens 4.5:1 Kontrast. Die Farben der Fassaden stehen in `apps/web/lib/facade.ts`.
 
 ## Schrift
 

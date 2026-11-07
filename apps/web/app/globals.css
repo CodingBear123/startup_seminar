@@ -149,7 +149,7 @@
 .hero-action > * { grid-area: 1 / 1; }
 .hero-hint { font-weight: 800; }
 .hero-windows { transition: opacity 500ms; }
-.hero-box { position: relative; aspect-ratio: 29 / 34; height: min(calc(100svh - var(--header) - 4.75rem), 54rem); }
+.hero-box { position: relative; aspect-ratio: 290 / 344; height: min(calc(100svh - var(--header) - 4.75rem), 54rem); }
 .hero-windows { position: absolute; inset: 0; }
 /* Beschriftet sind die Fenster auf der Zeichenfläche, damit sie die Kamerafahrt mitmachen. Die Links liegen unsichtbar darüber. */
 .hero-window { position: absolute; display: grid; place-items: center; text-align: center; padding: 0.15rem 0.3rem 0; color: transparent; font-weight: 800; font-size: clamp(0.6875rem, min(1.2vw, 2.2svh), 1.2rem); line-height: 1.1; text-decoration: none; overflow-wrap: normal; hyphens: auto; text-wrap: balance; transition: box-shadow 180ms ease-out, opacity 240ms; }
@@ -344,12 +344,41 @@
 /* Wettbewerb */
 .competition { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
 .cross { position: relative; height: clamp(14rem, 42svh, 34rem); background: linear-gradient(var(--fg), var(--fg)) center / 100% 3px no-repeat, linear-gradient(var(--fg), var(--fg)) center / 3px 100% no-repeat; }
-.cross-point { position: absolute; transform: translate(-50%, -50%); background: var(--fg); color: var(--bg); font-size: 1rem; font-weight: 700; line-height: 1.2; padding: 0.25rem 0.55rem 0.1rem; white-space: nowrap; border-radius: 2px; }
+.cross-point { cursor: pointer; border: 0; font-family: inherit; position: absolute; transform: translate(-50%, -50%); background: var(--fg); color: var(--bg); font-size: 1rem; font-weight: 700; line-height: 1.2; padding: 0.25rem 0.55rem 0.1rem; white-space: nowrap; border-radius: 2px; }
 .cross-point.is-own { background: var(--brass); color: var(--ink); font-family: var(--font-display); font-size: clamp(1.1rem, 1.9vw, 1.6rem); font-weight: 800; padding: 0.5rem 0.9rem 0.45rem; box-shadow: 0 0 0 3px var(--ink); }
 .cross-y, .cross-x { font-size: 0.9375rem; font-weight: 700; text-align: center; }
 .cross-y { padding-block: 0.3rem; }
 .cross-x { display: flex; justify-content: space-between; }
-.competition-text { display: grid; gap: 1rem; }
+.cross-point:hover, .cross-point:focus-visible { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--fg); z-index: 2; }
+.cross-point[aria-pressed="true"]:not(.is-own) { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--fg); z-index: 2; }
+.cross-point.is-planned:not([aria-pressed="true"]) { background: transparent; color: var(--fg); outline: 2px dashed var(--fg); outline-offset: -2px; }
+.competition-text { display: grid; gap: 1rem; align-content: start; min-height: 27rem; }
+.rival dl { display: grid; gap: 0.55rem; margin-block: 0.5rem 0.9rem; }
+.rival dl > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 0.75rem; border-bottom: 2px solid color-mix(in srgb, var(--fg) 30%, transparent); padding-bottom: 0.45rem; }
+.rival dt { font-weight: 800; font-size: 0.9375rem; }
+.rival dd { font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.3; }
+.rival-back { background: none; border: 0; color: inherit; font: inherit; font-weight: 700; padding: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.explorer-panel { align-self: stretch; display: grid; align-content: center; gap: 0.7rem; }
+.explorer-panel h3 { font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2.6rem); letter-spacing: -0.03em; line-height: 1.05; }
+.explorer-panel p { font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.35; }
+.explorer-facts { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; font-weight: 700; }
+.explorer-actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center; margin-top: 0.3rem; }
+.explorer-go { background: var(--fg); color: var(--bg); font-weight: 800; padding: 0.6rem 1rem 0.5rem; border-radius: 2px; text-decoration: none; }
+.explorer-back { background: none; border: 0; color: inherit; font: inherit; font-weight: 700; padding: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.swing { position: relative; display: block; align-self: end; perspective: 1600px; width: fit-content; max-width: 100%; }
+.swing-front { display: block; transform-origin: left center; }
+.swing-inner { position: absolute; left: 0; bottom: 0; margin: 0 !important; opacity: 0; }
+.street li { transition: opacity 300ms; }
+.explorer.has-open .street li:not(.is-open) { opacity: 0.45; }
+.street li.is-open { position: relative; z-index: 2; }
+.is-open .swing-inner { opacity: 1; }
+.is-open .swing-front { transform: rotateY(-78deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .swing-front { transition: transform 750ms cubic-bezier(0.3, 0, 0.2, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-open .swing-front { opacity: 0; transform: none; }
+}
 .competition-text h3 { font-family: var(--font-display); font-size: clamp(1rem, 1.5vw, 1.3rem); letter-spacing: -0.02em; margin-bottom: 0.2rem; }
 .competition-text p { font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.35; }
 
@@ -388,6 +417,7 @@
   .market-bar, .costs, .map-street, .ps, .market > div, .competition, .listings { grid-template-columns: minmax(0, 1fr); }
   .team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .market-value { white-space: normal; }
+  .competition-text { min-height: 0; }
   .cross-point { font-size: 0.8125rem; }
   .cross-point.is-own { font-size: 1rem; }
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -1,20 +1,32 @@
 import type { CSSProperties } from "react";
-import { weave } from "./mosaic";
+import { weave } from "@/lib/facade";
 
-/** Kleine Bilder aus Steinchen: # ist Vordergrund, o ist das gelbe eigene Steinchen. */
+/** Kleine Bilder in der Formensprache der Fassaden. Gelb ist das eigene Stück. */
 const ICONS = {
-  house: ["..##..", ".####.", "######", "#.##.#", "#.##.#", "######"],
-  share: ["######", "#....#", "#.oo.#", "#.oo.#", "#....#", "######"],
-  rent: [".####.", "##..##", "#.##.#", "#.##.#", "##..##", ".####."],
-  swap: ["..#...", ".#####", "..#...", "...#..", "#####.", "...#.."],
+  house: {
+    pieces: ["M38 2H50V10H38Z", "M2 12H58V18H2Z", "M6 21H18V30H6Z", "M21 21H39V30H21Z", "M42 21H54V30H42Z", "M2 33H58V37H2Z", "M6 40H22V58H6Z", "M25 40H35V58H25Z", "M38 40H54V58H38Z"],
+    own: [],
+  },
+  share: {
+    pieces: ["M4 4H28V14H4Z", "M31 4H56V14H31Z", "M4 17H16V43H4Z", "M44 17H56V43H44Z", "M4 46H28V56H4Z", "M31 46H56V56H31Z"],
+    own: ["M19 43V29a11 11 0 0 1 22 0V43Z"],
+  },
+  rent: {
+    pieces: ["M31 3a27 27 0 0 1 26 26H46A16 16 0 0 0 31 14Z", "M57 31a27 27 0 0 1-26 26V46A16 16 0 0 0 46 31Z", "M29 57A27 27 0 0 1 3 31H14A16 16 0 0 0 29 46Z", "M3 29A27 27 0 0 1 29 3V14A16 16 0 0 0 14 29Z", "M30 21a9 9 0 1 1 0 18 9 9 0 0 1 0-18Z"],
+    own: [],
+  },
+  swap: {
+    pieces: ["M4 14H33V24H4Z", "M36 6 56 19 36 32Z", "M27 42H56V52H27Z", "M24 34 4 47 24 60Z"],
+    own: [],
+  },
 };
 
 export function TileIcon({ name }: { name: keyof typeof ICONS }) {
+  const { pieces, own } = ICONS[name];
   return (
     <svg viewBox="0 0 60 60" className="tile-icon" aria-hidden="true">
-      {ICONS[name].flatMap((line, row) =>
-        [...line].map((cell, col) => (cell === "." ? null : <rect key={`${row}-${col}`} x={col * 10} y={row * 10} width="9" height="9" fill={cell === "o" ? "#ffd21f" : "currentColor"} />)),
-      )}
+      <path d={pieces.join("")} fill="currentColor" />
+      {own.length > 0 ? <path d={own.join("")} fill="#ffd21f" /> : null}
     </svg>
   );
 }

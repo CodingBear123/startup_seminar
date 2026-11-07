@@ -3,40 +3,39 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { FLOOR_PLAN } from "@/lib/house-plan";
-import { rng, weave } from "./mosaic";
+import { PALETTES, buildFacade, buildHeroFacade, mortar, pieceFill, rng, type Piece } from "@/lib/facade";
 import { heroBridge } from "./show-bridge";
 import { Ticker } from "./ticker";
 import { useReducedMotion } from "./use-motion-allowed";
 
-// Das Haus des Startscreens: drei Stockwerke mit je drei Fenstern, jedes Fenster ist ein Kapitel.
-const WINDOW_W = 7;
-const WINDOW_H = 5;
-const GAP = 2;
-const ROOF = 6;
-const GROUND = 7;
-const COLS = 3 * WINDOW_W + 4 * GAP;
-const ROWS = ROOF + 1 + 3 * (WINDOW_H + GAP) + GROUND;
-const DOOR_W = 11;
-const DOOR_H = 6;
-const DOOR_COL = Math.floor((COLS - DOOR_W) / 2);
+// Das Haus des Startscreens in Hauseinheiten: drei Stockwerke mit je drei Fenstern, jedes Fenster ist ein Kapitel.
+const HOUSE_W = 290;
+const HOUSE_H = 344;
+const ROOF_H = 38;
+const WINDOW_W = 70;
+const WINDOW_H = 48;
+const PITCH_X = 90;
+const PITCH_Y = 74;
+const FIRST_X = 20;
+const FIRST_Y = 58;
+const DOOR_W = 90;
+const DOOR_H = 48;
+const DOOR_X = (HOUSE_W - DOOR_W) / 2;
+const DOOR_Y = 289;
 
 const WINDOWS = FLOOR_PLAN.map(({ chapter, floor, column }) => ({
   chapter,
-  col: GAP + column * (WINDOW_W + GAP),
-  row: ROOF + 1 + floor * (WINDOW_H + GAP),
+  x: FIRST_X + column * PITCH_X,
+  y: FIRST_Y + floor * PITCH_Y,
 }));
 
-const WALL = ["#3f8577", "#357668", "#4c9283"];
-const ROOF_COLORS = ["#22343d", "#2b3f49"];
-// Dieselben Fassaden wie bei den Häusern der Inserate.
-const CITY = [WALL, ["#94403a", "#853531", "#a14d45"], ["#55779b", "#4a6b8e", "#6285a8"], ["#c99f4a", "#bb913d", "#d5ad5c"]];
-const LIGHT = "#e9e6cf";
-const LIGHT_OFF = "#22343d";
+const CAST = 7;
+const CAST_COLOR = "rgba(22, 32, 43, 0.2)";
 const DOOR = "#8a2c35";
 const PLASTER = "#f3f5f1";
 const DOOR_LABEL = "Häuser ansehen";
+const CITY_PALETTES = ["verdigris", "brick", "slate", "ochre"];
 
-const GROUT = 0.09;
 const ASSEMBLE_MS = 1900;
 const HOP_MS = 1150;
 const HUB_MS = 1350;
@@ -47,7 +46,10 @@ const RHO = Math.SQRT2;
 
 type Rgb = [number, number, number];
 interface Camera { x: number; y: number; w: number }
-interface Tile { col: number; row: number; hex: string; joinRight: boolean; joinDown: boolean }
+interface Batch { fill: string; path: Path2D }
+interface Lamp { path: Path2D; off: string; phase: number; speed: number }
+interface CityHouse { x: number; y: number; scale: number; batches: Batch[]; lamps: Lamp[]; mortar: string; outline: Path2D }
+interface Slot { x: number; y: number; size: number; fill: string }
 
 const toRgb = (hex: string): Rgb => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -60,55 +62,67 @@ function fade(el: HTMLElement, from: number, to: number, duration: number) {
   return el.animate([{ opacity: from }, { opacity: to }], { duration, easing: "ease-out" }).finished;
 }
 
-function houseTiles(): Tile[] {
-  const windowAt = (col: number, row: number) => WINDOWS.find((w) => col >= w.col && col < w.col + WINDOW_W && row >= w.row && row < w.row + WINDOW_H);
-  const doorAt = (col: number, row: number) => col >= DOOR_COL && col < DOOR_COL + DOOR_W && row >= ROWS - DOOR_H;
-  const tiles: Tile[] = [];
-  for (let row = 0; row < ROWS; row++) {
-    if (row < ROOF) {
-      const inset = (ROOF - 1 - row) * 2;
-      for (let col = inset; col < COLS - inset; col++) tiles.push({ col, row, hex: weave(ROOF_COLORS, col, row), joinRight: false, joinDown: false });
-      continue;
-    }
-    for (let col = 0; col < COLS; col++) {
-      const window = windowAt(col, row);
-      const door = doorAt(col, row);
-      tiles.push({
-        col,
-        row,
-        hex: window ? window.chapter.bg : door ? DOOR : weave(WALL, col, row),
-        // Fenster und Tür sind geschlossene Flächen: Ihre Steine liegen ohne Fuge aneinander.
-        joinRight: window ? windowAt(col + 1, row) === window : door && doorAt(col + 1, row) && col + 1 < COLS,
-        joinDown: window ? windowAt(col, row + 1) === window : door && row + 1 < ROWS,
-      });
-    }
-  }
-  return tiles;
+function heroFacade() {
+  return buildHeroFacade(
+    HOUSE_W,
+    HOUSE_H,
+    [
+      ...WINDOWS.map((w) => ({ id: w.chapter.id, fill: w.chapter.bg, x: w.x, y: w.y, w: WINDOW_W, h: WINDOW_H })),
+      { id: "door", fill: DOOR, x: DOOR_X, y: DOOR_Y, w: DOOR_W, h: DOOR_H },
+    ],
+    ROOF_H,
+  );
 }
 
-/** Plätze der Stadt: eine Häuserreihe auf einem strengen Raster, unten am Rand. */
-function citySlots(width: number, height: number, count: number) {
+const batchesOf = (palette: string, pieces: Piece[]) => {
+  const groups = new Map<string, string[]>();
+  for (const piece of pieces) {
+    const fill = pieceFill(palette, piece);
+    const list = groups.get(fill);
+    if (list) list.push(piece.d);
+    else groups.set(fill, [piece.d]);
+  }
+  return [...groups].map(([fill, parts]): Batch => ({ fill, path: new Path2D(parts.join("")) }));
+};
+
+/** Die Stadt: eine Häuserzeile aus denselben Bauarten wie die Inserate, auf einer gemeinsamen Strasse. */
+function buildCity(width: number, height: number) {
   const random = rng("stadt");
-  const size = Math.max(Math.sqrt((width * height * 0.32) / count), 7);
-  const slots: { x: number; y: number; hex: string; lit: boolean; phase: number; speed: number }[] = [];
-  let x = -size;
-  let towerIndex = 0;
-  while (x < width + size) {
-    const cols = 5 + 2 * Math.floor(random() * 3);
+  const scale = Math.max(height / 900, 0.42);
+  const houses: CityHouse[] = [];
+  const slots: Slot[] = [];
+  let x = -12 * scale;
+  let index = 0;
+  while (x < width) {
+    const palette = CITY_PALETTES[index % CITY_PALETTES.length]!;
+    const units = 2 + (random() < 0.5 ? 1 : 0);
     // Links oben bleibt Platz für den Text, deshalb sind die Häuser dort niedriger.
-    const maxShare = x < width * 0.62 || width < 900 ? 0.32 : 0.66;
-    const rows = Math.max(Math.round(((0.2 + random() * (maxShare - 0.2)) * height) / size), 5) | 1;
-    const shades = CITY[towerIndex % CITY.length]!;
-    for (let col = 0; col < cols; col++) {
-      for (let row = 0; row < rows; row++) {
-        const lit = col % 2 === 1 && col < cols - 1 && row % 2 === 1 && row < rows - 1;
-        slots.push({ x: x + col * size, y: height - (row + 1) * size, hex: lit ? LIGHT : weave(shades, col + towerIndex, row), lit, phase: random() * 6.28, speed: 0.0004 + random() * 0.0007 });
+    const limit = (x < width * 0.62 || width < 900 ? 0.3 : 0.66) * height;
+    let floors = 2 + Math.floor(random() * 5);
+    while (floors > 1 && buildFacade(floors, units, palette).height * scale > limit) floors -= 1;
+    const facade = buildFacade(floors, units, palette);
+    const y = height - facade.height * scale;
+    // Immer das ganze Fenster: Alle Scheiben eines Fensters gehen zusammen aus.
+    const lamps: Lamp[] = [];
+    if (palette !== "ochre") {
+      const windows = new Map<string, string[]>();
+      for (const piece of facade.pieces) {
+        if (piece.kind !== "window") continue;
+        const key = `${Math.round((piece.x - 4) / 50)}-${Math.round((piece.y - 10) / 60)}`;
+        windows.set(key, [...(windows.get(key) ?? []), piece.d]);
+      }
+      for (const parts of windows.values()) {
+        lamps.push({ path: new Path2D(parts.join("")), off: PALETTES[palette]!.roof[1]!, phase: random() * 6.28, speed: 0.0003 + random() * 0.0005 });
       }
     }
-    x += (cols + (random() < 0.5 ? 1 : 0)) * size;
-    towerIndex += 1;
+    houses.push({ x, y, scale, batches: batchesOf(palette, facade.pieces), lamps, mortar: mortar(palette), outline: new Path2D(facade.outline) });
+    for (const piece of facade.pieces) {
+      slots.push({ x: x + (piece.x + piece.w / 2) * scale, y: y + (piece.y + piece.h / 2) * scale, size: Math.max(piece.w, piece.h) * scale, fill: pieceFill(palette, piece) });
+    }
+    x += facade.width * scale + (random() < 0.35 ? 8 * scale : 0);
+    index += 1;
   }
-  return { slots, size };
+  return { houses, slots };
 }
 
 function zoomPath(a: Camera, b: Camera) {
@@ -178,26 +192,31 @@ export function HeroCity() {
     const heroCtx = heroEl.getContext("2d")!;
     const flightCtx = flightEl.getContext("2d")!;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const tiles = houseTiles();
-    const buckets = new Map<string, Tile[]>();
-    for (const tile of tiles) buckets.set(tile.hex, [...(buckets.get(tile.hex) ?? []), tile]);
+    const facade = heroFacade();
+    const pieces = facade.pieces;
+    const piecePaths = pieces.map((piece) => new Path2D(piece.d));
+    const pieceFills = pieces.map((piece) => pieceFill("verdigris", piece));
+    const houseBatches = batchesOf("verdigris", pieces);
+    const houseOutline = new Path2D(facade.outline);
+    const houseMortar = facade.mortar ?? mortar("verdigris");
+    const houseOverlay = (facade.overlay ?? []).map(({ fill, d }) => ({ fill, path: new Path2D(d) }));
+    const houseGlass = (facade.glass ?? []).map(({ fill, d }) => ({ fill, path: new Path2D(d) }));
     const random = rng("drehung");
     // Das Haus wächst von unten nach oben, wie auf dem Bau.
-    const extras = tiles.map((tile) => ({ wave: ((ROWS - tile.row) / ROWS) * 0.88 + random() * 0.12 }));
-    // Von links nach rechts sortiert: Die Steine kreuzen sich nicht und fliessen wie ein Strom zum Haus.
-    const flow = tiles.map((_, index) => index).sort((a, b) => tiles[a]!.col - tiles[b]!.col || tiles[a]!.row - tiles[b]!.row);
+    const extras = pieces.map((piece) => ({ wave: ((HOUSE_H - piece.y) / HOUSE_H) * 0.88 + random() * 0.12 }));
+    // Von links nach rechts sortiert: Die Stücke kreuzen sich nicht und fliessen wie ein Strom zum Haus.
+    const flow = pieces.map((_, index) => index).sort((a, b) => pieces[a]!.x - pieces[b]!.x || pieces[a]!.y - pieces[b]!.y);
     const scene = { assembled: reduce ? 1 : 0, grown: reduce ? 1 : 0 };
     let stageNow: "city" | "house" = reduce ? "house" : "city";
     let assembling = Promise.resolve();
     let width = 0;
     let height = 0;
     let dpr = 1;
-    let tile = 10;
+    let unit = 1;
     let originX = 0;
     let originY = 0;
-    let city = citySlots(800, 600, tiles.length);
-    let starts = city.slots.slice(0, 0);
-    let leftovers = city.slots.slice(0, 0);
+    let city = buildCity(800, 600);
+    let starts: Slot[] = [];
     let labels = new Map<string, string[]>();
     let fontFamily = "sans-serif";
 
@@ -221,7 +240,7 @@ export function HeroCity() {
         }
         return lines;
       };
-      labels = new Map([...WINDOWS.map((w) => [w.chapter.id, fit(w.chapter.label, 620)] as const), ["door", fit(DOOR_LABEL, 1000)] as const]);
+      labels = new Map([...WINDOWS.map((w) => [w.chapter.id, fit(w.chapter.label.replace(/ (\S{1,2})$/, "\u00A0$1"), 760)] as const), ["door", fit(DOOR_LABEL, 1000)] as const]);
     };
 
     const layout = () => {
@@ -232,19 +251,15 @@ export function HeroCity() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       heroEl.width = Math.round(width * dpr);
       heroEl.height = Math.round(height * dpr);
-      tile = house.width / COLS;
+      unit = house.width / HOUSE_W;
       originX = house.left - area.left;
       originY = house.top - area.top;
-      city = citySlots(width, height, tiles.length);
+      city = buildCity(width, height);
       const sorted = [...city.slots].sort((a, b) => a.x - b.x || a.y - b.y);
-      const used = new Set<number>();
-      starts = new Array(tiles.length);
-      flow.forEach((tileIndex, position) => {
-        const slot = Math.floor((position * sorted.length) / tiles.length);
-        used.add(slot);
-        starts[tileIndex] = sorted[slot]!;
+      starts = new Array(pieces.length);
+      flow.forEach((pieceIndex, position) => {
+        starts[pieceIndex] = sorted[Math.floor((position * sorted.length) / pieces.length)]!;
       });
-      leftovers = sorted.filter((_, index) => !used.has(index));
       wrapLabels();
     };
 
@@ -252,7 +267,7 @@ export function HeroCity() {
       // Füllt das Fenster fast den Bildschirm, ist die Beschriftung schon verschwunden.
       const visible = alpha * clamp((0.9 - w / viewW) / 0.3);
       if (visible <= 0) return;
-      const size = (w / WINDOW_W) * 0.92;
+      const size = w / 9;
       ctx.globalAlpha = visible;
       ctx.fillStyle = color;
       ctx.font = `800 ${size}px ${fontFamily}`;
@@ -270,79 +285,125 @@ export function HeroCity() {
       const scale = viewW / cam.w;
       const offsetX = viewW / 2 - cam.x * scale;
       const offsetY = viewH / 2 - cam.y * scale;
-      const grout = Math.max(tile * GROUT, 1);
+      const houseAt = () => ctx.setTransform(dpr * scale * unit, 0, 0, dpr * scale * unit, dpr * (offsetX + originX * scale), dpr * (offsetY + originY * scale));
+
+      // Fährt die Kamera ins Fenster, wird die Tiefe zur reinen Farbe des Kapitels.
+      const glassAlpha = clamp((0.55 - (WINDOW_W * scale * unit) / viewW) / 0.25);
+      const paintLight = () => {
+        for (const { fill, path } of houseOverlay) {
+          ctx.fillStyle = fill;
+          ctx.fill(path);
+        }
+        if (glassAlpha <= 0) return;
+        const outer = ctx.globalAlpha;
+        ctx.globalAlpha = outer * glassAlpha;
+        for (const { fill, path } of houseGlass) {
+          ctx.fillStyle = fill;
+          ctx.fill(path);
+        }
+        ctx.globalAlpha = outer;
+      };
+      // Das Haus wirft einen harten Schatten nach rechts: So hebt es sich von der Seite ab.
+      const paintCast = () => {
+        ctx.save();
+        ctx.translate(CAST, 0);
+        ctx.fillStyle = CAST_COLOR;
+        ctx.fill(houseOutline);
+        ctx.restore();
+      };
 
       if (assembled >= 1) {
-        // Das fertige Haus steht still oder die Kamera bewegt sich: Pro Farbe ein Pfad, und nur was im Bild liegt.
-        const still = scale === 1;
-        const snap = (value: number) => (still ? Math.round(value * dpr) / dpr : value);
-        for (const [hex, list] of buckets) {
-          ctx.fillStyle = hex;
-          ctx.beginPath();
-          for (const item of list) {
-            const left = offsetX + (originX + item.col * tile) * scale;
-            const top = offsetY + (originY + item.row * tile) * scale;
-            const w = (item.joinRight ? tile : tile - grout) * scale;
-            const h = (item.joinDown ? tile : tile - grout) * scale;
-            if (left > viewW || top > viewH || left + w < 0 || top + h < 0) continue;
-            const x0 = snap(left);
-            const y0 = snap(top);
-            ctx.rect(x0, y0, snap(left + w) - x0, snap(top + h) - y0);
-          }
-          ctx.fill();
+        // Das fertige Haus steht still oder die Kamera bewegt sich: Pro Farbe ein einziger Pfad.
+        houseAt();
+        paintCast();
+        ctx.fillStyle = houseMortar;
+        ctx.fill(houseOutline);
+        for (const { fill, path } of houseBatches) {
+          ctx.fillStyle = fill;
+          ctx.fill(path);
         }
+        paintLight();
       } else {
-        const fromSize = city.size * (1 - GROUT);
-        let current = "";
-        for (let i = 0; i < tiles.length; i++) {
-          const item = tiles[i]!;
-          const extra = extras[i]!;
-          const start = starts[i]!;
-          const p = inOut(clamp(assembled * (1 + SPREAD) - extra.wave * SPREAD));
-          const risen = (1 - smooth(clamp(grown * 1.5 - (start.x / width) * 0.5))) * (height - start.y + city.size);
-          const homeX = originX + item.col * tile;
-          const homeY = originY + item.row * tile;
-          const x = start.x + (homeX - start.x) * p;
-          const y = start.y + risen + (homeY - start.y) * p - Math.sin(Math.PI * p) * 0.05 * height;
-          const w = fromSize + ((item.joinRight ? tile : tile - grout) - fromSize) * p;
-          const h = fromSize + ((item.joinDown ? tile : tile - grout) - fromSize) * p;
-          const color = p === 0
-            ? start.lit && Math.sin(now * start.speed + start.phase) < -0.6 ? LIGHT_OFF : start.hex
-            : ramp(start.hex, item.hex)[Math.round(clamp((p - 0.45) / 0.55) * RAMP_STEPS)]!;
-          if (color !== current) {
-            ctx.fillStyle = color;
-            current = color;
+        // Die Stadt löst sich auf, während ihre Stücke zum Haus fliegen.
+        const cityAlpha = 1 - smooth(clamp(assembled / 0.5));
+        if (cityAlpha > 0) {
+          ctx.globalAlpha = cityAlpha;
+          for (const house of city.houses) {
+            const risen = (1 - smooth(clamp(grown * 1.5 - (house.x / width) * 0.5))) * (height - house.y + 20);
+            ctx.setTransform(dpr * house.scale, 0, 0, dpr * house.scale, dpr * house.x, dpr * (house.y + risen));
+            ctx.fillStyle = house.mortar;
+            ctx.fill(house.outline);
+            for (const { fill, path } of house.batches) {
+              ctx.fillStyle = fill;
+              ctx.fill(path);
+            }
+            if (assembled === 0) {
+              for (const lamp of house.lamps) {
+                if (Math.sin(now * lamp.speed + lamp.phase) < -0.72) {
+                  ctx.fillStyle = lamp.off;
+                  ctx.fill(lamp.path);
+                }
+              }
+            }
           }
-          ctx.fillRect(x, y, w, h);
+          ctx.globalAlpha = 1;
         }
-        // Stadtsteine, für die es im Haus keinen Platz hat, gehen im Boden auf.
-        const sink = smooth(clamp(assembled * 2.4));
-        for (const slot of leftovers) {
-          const risen = (1 - smooth(clamp(grown * 1.5 - (slot.x / width) * 0.5))) * (height - slot.y + city.size);
-          const color = slot.lit && Math.sin(now * slot.speed + slot.phase) < -0.6 ? LIGHT_OFF : slot.hex;
+        const baseAlpha = smooth(clamp((assembled - 0.72) / 0.28));
+        if (baseAlpha > 0) {
+          houseAt();
+          ctx.globalAlpha = baseAlpha;
+          paintCast();
+          ctx.fillStyle = houseMortar;
+          ctx.fill(houseOutline);
+          ctx.globalAlpha = 1;
+        }
+        let current = "";
+        for (let i = 0; i < pieces.length; i++) {
+          const piece = pieces[i]!;
+          const start = starts[i]!;
+          const p = inOut(clamp(assembled * (1 + SPREAD) - extras[i]!.wave * SPREAD));
+          if (p <= 0) continue;
+          const centerX = piece.x + piece.w / 2;
+          const centerY = piece.y + piece.h / 2;
+          const from = start.size / Math.max(piece.w, piece.h);
+          const k = from + (unit - from) * p;
+          const x = start.x + (originX + centerX * unit - start.x) * p;
+          const y = start.y + (originY + centerY * unit - start.y) * p - Math.sin(Math.PI * p) * 0.05 * height;
+          const color = ramp(start.fill, pieceFills[i]!)[Math.round(clamp((p - 0.45) / 0.55) * RAMP_STEPS)]!;
           if (color !== current) {
             ctx.fillStyle = color;
             current = color;
           }
-          const size = fromSize * (1 - sink);
-          if (size > 0) ctx.fillRect(slot.x + (fromSize - size) / 2, slot.y + risen + (fromSize - size) / 2, size, size);
+          ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (x - k * centerX), dpr * (y - k * centerY));
+          ctx.fill(piecePaths[i]!);
+        }
+        const lightAlpha = smooth(clamp((assembled - 0.85) / 0.15));
+        if (lightAlpha > 0) {
+          houseAt();
+          ctx.globalAlpha = lightAlpha;
+          paintLight();
+          ctx.globalAlpha = 1;
         }
       }
 
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const labelAlpha = smooth(clamp((assembled - 0.86) / 0.14));
       if (labelAlpha > 0) {
+        const px = unit * scale;
+        const placeX = (value: number) => offsetX + (originX + value * unit) * scale;
+        const placeY = (value: number) => offsetY + (originY + value * unit) * scale;
         for (const item of WINDOWS) {
-          const left = offsetX + (originX + item.col * tile) * scale;
-          const top = offsetY + (originY + item.row * tile) * scale;
-          const w = WINDOW_W * tile * scale;
-          const h = WINDOW_H * tile * scale;
+          const left = placeX(item.x);
+          const top = placeY(item.y);
+          const w = WINDOW_W * px;
+          const h = WINDOW_H * px;
           if (left > viewW || top > viewH || left + w < 0 || top + h < 0) continue;
           drawLabel(ctx, labels.get(item.chapter.id) ?? [], item.chapter.fg, left + w / 2, top + h / 2, w, viewW, labelAlpha);
         }
-        const left = offsetX + (originX + DOOR_COL * tile) * scale;
-        const top = offsetY + (originY + (ROWS - DOOR_H) * tile) * scale;
-        const w = DOOR_W * tile * scale;
-        if (left < viewW && top < viewH && left + w > 0) drawLabel(ctx, labels.get("door") ?? [], "#ffffff", left + w / 2, top + (DOOR_H * tile * scale) / 2, (WINDOW_W * tile * scale), viewW, labelAlpha);
+        const left = placeX(DOOR_X);
+        const top = placeY(DOOR_Y);
+        const w = DOOR_W * px;
+        if (left < viewW && top < viewH && left + w > 0) drawLabel(ctx, labels.get("door") ?? [], "#ffffff", left + w / 2, top + (DOOR_H * px) / 2, WINDOW_W * px, viewW, labelAlpha);
       }
     };
 
@@ -351,10 +412,10 @@ export function HeroCity() {
     const cameraFor = (chapter: string | null, viewW: number, viewH: number): Camera => {
       const target = WINDOWS.find((w) => w.chapter.id === chapter);
       if (!target) return { x: viewW / 2, y: viewH / 2, w: viewW };
-      const winW = (WINDOW_W * tile);
-      const winH = (WINDOW_H * tile);
+      const winW = WINDOW_W * unit;
+      const winH = WINDOW_H * unit;
       // Etwas mehr als bildfüllend, damit vom Rand der Fläche nichts zu sehen ist.
-      return { x: originX + target.col * tile + winW / 2, y: originY + target.row * tile + winH / 2, w: viewW / (Math.max(viewW / winW, viewH / winH) * 1.04) };
+      return { x: originX + target.x * unit + winW / 2, y: originY + target.y * unit + winH / 2, w: viewW / (Math.max(viewW / winW, viewH / winH) * 1.04) };
     };
 
     const observer = new ResizeObserver(() => {
@@ -461,11 +522,11 @@ export function HeroCity() {
     };
   }, []);
 
-  const position = (col: number, row: number, w: number, h: number): CSSProperties => ({
-    left: `${(col / COLS) * 100}%`,
-    top: `${(row / ROWS) * 100}%`,
-    width: `${(w / COLS) * 100}%`,
-    height: `${(h / ROWS) * 100}%`,
+  const position = (x: number, y: number, w: number, h: number): CSSProperties => ({
+    left: `${(x / HOUSE_W) * 100}%`,
+    top: `${(y / HOUSE_H) * 100}%`,
+    width: `${(w / HOUSE_W) * 100}%`,
+    height: `${(h / HOUSE_H) * 100}%`,
   });
 
   return (
@@ -485,18 +546,18 @@ export function HeroCity() {
           </div>
           <div ref={box} className="hero-box">
             <nav className="hero-windows" aria-label="Abschnitte der Startseite">
-              {WINDOWS.map(({ chapter, col, row }) => (
+              {WINDOWS.map(({ chapter, x, y }) => (
                 <a
                   key={chapter.id}
                   href={`#${chapter.id}`}
                   data-goto={chapter.id}
                   className="hero-window"
-                  style={{ ...position(col, row, WINDOW_W, WINDOW_H), "--bg": chapter.bg, "--fg": chapter.fg } as CSSProperties}
+                  style={{ ...position(x, y, WINDOW_W, WINDOW_H), "--bg": chapter.bg, "--fg": chapter.fg } as CSSProperties}
                 >
                   {chapter.label}
                 </a>
               ))}
-              <Link href="/haeuser" className="hero-window hero-door" style={{ ...position(DOOR_COL, ROWS - DOOR_H, DOOR_W, DOOR_H), "--bg": DOOR, "--fg": "#ffffff" } as CSSProperties}>
+              <Link href="/haeuser" className="hero-window hero-door" style={{ ...position(DOOR_X, DOOR_Y, DOOR_W, DOOR_H), "--bg": DOOR, "--fg": "#ffffff" } as CSSProperties}>
                 {DOOR_LABEL}
               </Link>
             </nav>
