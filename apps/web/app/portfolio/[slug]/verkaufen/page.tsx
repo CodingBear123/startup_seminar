@@ -41,7 +41,7 @@ export default async function SellPage({ params, searchParams }: Props) {
           <button type="submit" className="button">Anteile verkaufen</button>
         </form>
       ) : (
-        <p className="callout">Du besitzt an diesem Haus keine Anteile. <Link href="/portfolio">Zum Portfolio</Link></p>
+        <p className="callout">Du besitzt an dieser Immobilie keine Anteile. <Link href="/portfolio">Zum Portfolio</Link></p>
       )}
     </main>
   );

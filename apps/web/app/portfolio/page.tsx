@@ -56,8 +56,8 @@ export default async function PortfolioPage({ searchParams }: Props) {
 
       {rows.length === 0 && !investor.savingsPropertyId ? (
         <section className="empty">
-          <p>Du besitzt noch keine Anteile. Wähle ein Haus, dann erscheint es hier mit deiner verdienten Miete.</p>
-          <Link href="/haeuser" className="button">Häuser ansehen</Link>
+          <p>Du besitzt noch keine Anteile. Wähle eine Immobilie, dann erscheint sie hier mit deiner verdienten Miete.</p>
+          <Link href="/haeuser" className="button">Immobilien ansehen</Link>
         </section>
       ) : (
         <>
@@ -65,7 +65,7 @@ export default async function PortfolioPage({ searchParams }: Props) {
             <div>
               <p className="earned-label">Verdiente Miete bis Anfang {year}</p>
               <p className="earned-amount" data-testid="earned">{chf(earned)}</p>
-              <p className="note">{yearly > 0 ? `${chf(yearly)} kommen pro Jahr dazu.` : "Die Miete fliesst, sobald dein Haus finanziert oder bezogen ist."}</p>
+              <p className="note">{yearly > 0 ? `${chf(yearly)} kommen pro Jahr dazu.` : "Die Miete fliesst, sobald deine Immobilie finanziert oder bezogen ist."}</p>
               {plan ? (
                 <p className="note">
                   Sparplan: {chf(investor.savingsMonthlyMinor)} pro Monat für {plan.name}.{" "}

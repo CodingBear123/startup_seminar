@@ -37,7 +37,7 @@ const CAST_COLOR = "rgba(22, 32, 43, 0.2)";
 const DOOR = "#8a2c35";
 const ENTRANCE = "#2f3a42";
 const PLASTER = "#f3f5f1";
-const DOOR_LABEL = "Häuser ansehen";
+const DOOR_LABEL = "Immobilien ansehen";
 const CITY_PALETTES = ["verdigris", "brick", "slate", "ochre"];
 
 const ASSEMBLE_MS = 1900;
@@ -541,11 +541,11 @@ export function HeroCity() {
         <canvas ref={canvas} className="hero-canvas" aria-hidden="true" />
 
         <div className="hero-main">
-          <h1 id="start-title" className="hero-title">Ab CHF&nbsp;50 zum Immobilieninvestor.</h1>
           <div className="hero-text">
-            <p>Knapp zwei Drittel der Haushalte in der Schweiz (64 %) wohnen zur Miete und profitieren nicht von steigenden Immobilienwerten. Hier wählst du das Haus selbst und erhältst deinen Teil der Mieten und des Wertzuwachses.</p>
+            <h1 id="start-title" className="hero-title">Ab CHF&nbsp;50 zum<br />Immobilieninvestor.</h1>
+            <p>Knapp zwei Drittel der Haushalte in der Schweiz (64 %) wohnen zur Miete und profitieren nicht von steigenden Immobilienwerten. Hier wählst du die Immobilie selbst und erhältst deinen Teil der Mieten und des Wertzuwachses.</p>
             <div className="hero-action">
-              <button type="button" className="button hero-start" onClick={() => void heroBridge.current?.assemble()}>Häuser ansehen</button>
+              <button type="button" className="button hero-start" onClick={() => void heroBridge.current?.assemble()}>Immobilien ansehen</button>
               <p className="hero-hint">Klicke auf ein Fenster.</p>
             </div>
           </div>

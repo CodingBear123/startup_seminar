@@ -12,7 +12,7 @@ const unbounded = Unbounded({ subsets: ["latin", "latin-ext"], variable: "--font
 
 export const metadata: Metadata = {
   title: { default: `${BRAND}: Schweizer Mehrfamilienhäuser ab CHF 1'000`, template: `%s | ${BRAND}` },
-  description: "Kaufe Anteile an einzelnen Schweizer Mehrfamilienhäusern ab CHF 1'000 oder mit Sparplan ab CHF 50 im Monat. Demo mit erfundenen Häusern.",
+  description: "Kaufe Anteile an einzelnen Schweizer Mehrfamilienhäusern ab CHF 1'000 oder mit Sparplan ab CHF 50 im Monat. Demo mit erfundenen Immobilien.",
   robots: { index: false },
 };
 
@@ -32,13 +32,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {BRAND}
           </Link>
           <form action="/haeuser" role="search" className="market-search">
-            <label htmlFor="suche" className="sr-only">Häuser nach Ort oder PLZ suchen</label>
+            <label htmlFor="suche" className="sr-only">Immobilien nach Ort oder PLZ suchen</label>
             <input id="suche" type="search" name="q" placeholder="Ort oder PLZ suchen" />
             <button type="submit">Suchen</button>
           </form>
           <div id="show-slot" />
           <nav aria-label="Hauptnavigation">
-            <Link href="/haeuser">Häuser</Link>
+            <Link href="/haeuser">Immobilien</Link>
             <Link href="/portfolio">Portfolio</Link>
             <WatchlistCount />
           </nav>

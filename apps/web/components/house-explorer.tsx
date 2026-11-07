@@ -87,7 +87,7 @@ export function HouseExplorer({ properties, children }: { properties: Property[]
           <p>{open.summary}</p>
           <p>{statusText(open)}.</p>
           <div className="explorer-actions">
-            <Link href={`/haeuser/${open.slug}`} className="explorer-go">Haus ansehen</Link>
+            <Link href={`/haeuser/${open.slug}`} className="explorer-go">Immobilie ansehen</Link>
             <button type="button" className="explorer-back" onClick={() => setOpenSlug(null)}>Zurück zur Karte</button>
           </div>
         </div>

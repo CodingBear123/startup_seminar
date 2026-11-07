@@ -202,12 +202,12 @@ function ListingCard({ listing, hidden }: { listing: Listing; hidden: boolean })
   const day = dayAt(listing, time);
 
   const status = done
-    ? `Bezahlt an Tag ${day}, ${RESERVED_DAYS - day} Tage vor Ablauf. Das Haus wird gekauft und vermietet.`
+    ? `Bezahlt an Tag ${day}, ${RESERVED_DAYS - day} Tage vor Ablauf. Die Immobilie wird gekauft und vermietet.`
     : goalReached
       ? "Ziel erreicht. Jetzt zahlen alle auf das Treuhandkonto ein."
       : started
         ? `Neu: ${latest.who}, ${latest.town}`
-        : "Das Haus ist reserviert und sammelt Zusagen.";
+        : "Die Immobilie ist reserviert und sammelt Zusagen.";
 
   return (
     <li className="listing" hidden={hidden}>
@@ -257,7 +257,7 @@ export function PledgeRace() {
   const [filter, setFilter] = useState(FILTERS[0]!.label);
   const matches = FILTERS.find((item) => item.label === filter)!.matches;
   return (
-    <Segment id="inserate" title="Ein Haus wartet nicht lange auf sein Geld.">
+    <Segment id="inserate" title="Eine Immobilie wartet nicht lange auf ihr Geld.">
       <p className="race-lead" data-in="rise">Der Verkäufer reserviert nur {RESERVED_DAYS} Tage. Klicke auf ein Herz und schau, wie schnell die Zusagen einlaufen.</p>
       <div className="market-bar" data-in="rise">
         <div className="chips" role="group" aria-label="Inserate filtern">
@@ -272,7 +272,7 @@ export function PledgeRace() {
           <ListingCard key={listing.name} listing={listing} hidden={!matches(listing)} />
         ))}
       </ul>
-      <p className="note race-note">Simulation mit erfundenen Inseraten, Personen, Beträgen und Besucherzahlen. Umrandet ist zugesagt, ausgefüllt ist bezahlt, gelb ist deines. Kommt das Ziel nicht zustande, fliesst kein Geld ans Haus.</p>
+      <p className="note race-note">Simulation mit erfundenen Inseraten, Personen, Beträgen und Besucherzahlen. Umrandet ist zugesagt, ausgefüllt ist bezahlt, gelb ist deines. Kommt das Ziel nicht zustande, fliesst kein Geld in die Immobilie.</p>
     </Segment>
   );
 }

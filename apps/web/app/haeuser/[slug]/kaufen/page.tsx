@@ -49,7 +49,7 @@ export default async function BuyPage({ params, searchParams }: Props) {
           <button type="submit" className="button">Anteile kaufen</button>
         </form>
       ) : (
-        <p className="callout">Alle Anteile sind verkauft. <Link href="/haeuser">Andere Häuser ansehen</Link></p>
+        <p className="callout">Alle Anteile sind verkauft. <Link href="/haeuser">Andere Immobilien ansehen</Link></p>
       )}
     </main>
   );

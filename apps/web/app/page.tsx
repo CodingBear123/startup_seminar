@@ -12,8 +12,8 @@ import { listProperties } from "@/lib/store";
 export const dynamic = "force-dynamic";
 
 const STEPS = [
-  { icon: "house", title: "Haus wählen.", text: "Du siehst jede Adresse, die Mieten und die Kosten, aus denen sich deine Ausschüttung ergibt." },
-  { icon: "share", title: "Anteile kaufen.", text: "Ab CHF 1'000 oder mit dem Sparplan ab CHF 50 im Monat. Jeder Anteil ist eine echte Aktie der Gesellschaft, der das Haus gehört." },
+  { icon: "house", title: "Immobilie wählen.", text: "Du siehst jede Adresse, die Mieten und die Kosten, aus denen sich deine Ausschüttung ergibt." },
+  { icon: "share", title: "Anteile kaufen.", text: "Ab CHF 1'000 oder mit dem Sparplan ab CHF 50 im Monat. Jeder Anteil ist eine echte Aktie der Gesellschaft, der die Immobilie gehört." },
   { icon: "rent", title: "Miete verdienen.", text: "Dein Anteil an den Mieten wächst jeden Monat. Die Auszahlung erfolgt einmal im Jahr als Dividende." },
   { icon: "swap", title: "Weitergeben, wenn du willst.", text: "Ab 2028 gibst du deine Anteile im Zweitmarkt an andere Anleger weiter." },
 ] as const;
@@ -40,7 +40,7 @@ export default async function Home() {
 
       <PledgeRace />
 
-      <Segment id="haeuser" title="Die Häuser">
+      <Segment id="haeuser" title="Die Immobilien">
         <HouseExplorer properties={properties}>
           <SwissMap houses={properties.map(({ slug, name, city }) => ({ slug, name, city }))} />
         </HouseExplorer>
@@ -53,20 +53,20 @@ export default async function Home() {
             <div className="scroll-x">
               <table className="compare">
                 <thead>
-                  <tr><th scope="col"><span className="sr-only">Merkmal</span></th><th scope="col">Direkt kaufen</th><th scope="col">Immobilienfonds</th><th scope="col">Anteile am Haus</th></tr>
+                  <tr><th scope="col"><span className="sr-only">Merkmal</span></th><th scope="col">Direkt kaufen</th><th scope="col">Immobilienfonds</th><th scope="col">Anteile an der Immobilie</th></tr>
                 </thead>
                 <tbody>
                   <tr><th scope="row">Einstieg</th><td>{"Meist ab CHF 100'000"}</td><td>Niedrig</td><td>{"CHF 1'000 oder Sparplan ab CHF 50 im Monat"}</td></tr>
-                  <tr><th scope="row">Haus selbst wählen</th><td>Ja</td><td>Nein</td><td>Ja</td></tr>
+                  <tr><th scope="row">Immobilie selbst wählen</th><td>Ja</td><td>Nein</td><td>Ja</td></tr>
                   <tr><th scope="row">Aufpreis auf den Wert</th><td>Keiner</td><td>Rund 30 % und mehr</td><td>Keiner</td></tr>
                   <tr><th scope="row">Gebühren</th><td>Notar, Grundbuch, Makler</td><td>Laut Fonds</td><td>1,5 % beim Kauf (Sparplan 1 %), 0,75 % pro Jahr, keine fixen Gebühren</td></tr>
                 </tbody>
               </table>
             </div>
             <ul className="trust">
-              <li><strong>Echte Aktien.</strong> Pro Haus eine eigene AG, deine Anteile sind Registerwertrechte nach dem DLT-Gesetz.</li>
+              <li><strong>Echte Aktien.</strong> Pro Immobilie eine eigene AG, deine Anteile sind Registerwertrechte nach dem DLT-Gesetz.</li>
               <li><strong>Geld sicher geparkt.</strong> Bis zum Kauf liegt es auf dem Kapitaleinzahlungskonto der Partnerbank. Kommt die Summe nicht zusammen, erhältst du alles zurück.</li>
-              <li><strong>Alles offen.</strong> Zu jedem Haus gibt es ein Objektdossier mit den echten Mieten und der Bewertung.</li>
+              <li><strong>Alles offen.</strong> Zu jeder Immobilie gibt es ein Objektdossier mit den echten Mieten und der Bewertung.</li>
               <li><strong>In der App geprüft.</strong> Identitätsprüfung in wenigen Minuten, investieren mit Wohnsitz in der Schweiz.</li>
             </ul>
           </div>

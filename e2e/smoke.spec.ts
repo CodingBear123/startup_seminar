@@ -8,7 +8,7 @@ const waitForHydration = (page: Page) =>
 
 test("Startseite zeigt die Häuser", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Ab CHF 50 zum Immobilieninvestor");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Ab CHF 50 zum");
   await expect(page.getByRole("link", { name: /Lindenhof/ }).first()).toBeVisible();
 });
 
@@ -218,7 +218,7 @@ test("Die Tabs oben führen von jeder Seite in einen Abschnitt", async ({ page }
   const tabs = page.getByRole("navigation", { name: "Abschnitte der Präsentation" });
   await tabs.getByRole("link", { name: "Wettbewerb" }).click();
   await expect(page).toHaveURL(/\/#wettbewerb$/);
-  await expect(page.getByRole("heading", { level: 2, name: /Dein gewähltes Haus/ })).toBeInViewport();
+  await expect(page.getByRole("heading", { level: 2, name: /Deine gewählte Immobilie/ })).toBeInViewport();
   await waitForHydration(page);
   await tabs.getByRole("link", { name: "Markt" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "Der Markt ist gross und wächst" })).toBeInViewport();

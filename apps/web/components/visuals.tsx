@@ -72,7 +72,7 @@ export function SwissMap({ houses }: { houses: { slug: string; name: string; cit
     }
   }
   return (
-    <svg viewBox={`0 0 ${MAP_COLS} ${MAP_ROWS}`} className="swiss-map" role="group" aria-label="Schweizer Karte mit den Häusern">
+    <svg viewBox={`0 0 ${MAP_COLS} ${MAP_ROWS}`} className="swiss-map" role="group" aria-label="Schweizer Karte mit den Immobilien">
       <path className="map-land" d={cells.map((cell) => `M${cell.x} ${cell.y}h.88v.88h-.88z`).join("")} />
       {houses.map((house, index) => {
         const at = CITIES[house.city];

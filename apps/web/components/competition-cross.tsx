@@ -14,7 +14,7 @@ export function CompetitionCross() {
   return (
     <div className="competition">
       <div className="cross-wrap">
-        <p className="cross-y">Eigentum an einem selbst gewählten Haus</p>
+        <p className="cross-y">Eigentum an einer selbst gewählten Immobilie</p>
         <div className="cross" role="group" aria-label="Positionierungskreuz: Einstieg und Art der Anlage. Wähle einen Anbieter.">
           {COMPETITORS.map((item) => {
             const index = item.own ? others + 2 : next++;
@@ -28,7 +28,7 @@ export function CompetitionCross() {
             );
           })}
         </div>
-        <p className="cross-y cross-y-low">Kredit, Fonds oder kein gewähltes Haus</p>
+        <p className="cross-y cross-y-low">Kredit, Fonds oder keine gewählte Immobilie</p>
         <p className="cross-x"><span>Hoher Einstieg</span><span>Tiefer Einstieg</span></p>
       </div>
       <div className="competition-text" aria-live="polite">

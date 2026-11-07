@@ -14,7 +14,7 @@ type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ fehler
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const property = await getProperty((await params).slug);
-  return { title: property?.name ?? "Haus" };
+  return { title: property?.name ?? "Immobilie" };
 }
 
 export default async function HousePage({ params, searchParams }: Props) {
@@ -33,7 +33,7 @@ export default async function HousePage({ params, searchParams }: Props) {
 
   return (
     <main className="page">
-      <p className="back"><Link href="/haeuser">Alle Häuser</Link></p>
+      <p className="back"><Link href="/haeuser">Alle Immobilien</Link></p>
       <div className="house-layout">
         <div className="house-visual">
           <FallingHouse property={property} ownShares={ownShares} showCount className="mosaic-detail" />
@@ -53,7 +53,7 @@ export default async function HousePage({ params, searchParams }: Props) {
           {available > 0 ? (
             <Calculator slug={property.slug} house={property} minShares={minShares} maxShares={maxShares} startShares={minShares} />
           ) : (
-            <p className="callout">Alle Anteile sind verkauft. <Link href="/haeuser">Andere Häuser ansehen</Link></p>
+            <p className="callout">Alle Anteile sind verkauft. <Link href="/haeuser">Andere Immobilien ansehen</Link></p>
           )}
           {available > 0 && !earnsRent(property) ? (
             <p className="note">Bis das Mindestziel erreicht ist, liegt dein Geld auf dem Kapitaleinzahlungskonto der Partnerbank. Kommt es nicht zustande, erhältst du alles zurück.</p>
@@ -90,13 +90,13 @@ export default async function HousePage({ params, searchParams }: Props) {
             </tbody>
           </table>
 
-          <h2>So ist das Haus finanziert</h2>
+          <h2>So ist die Immobilie finanziert</h2>
           <table className="sums">
             <tbody>
               <tr><th scope="row">Hypothek</th><td>{chf(property.mortgageMinor)}</td></tr>
               {property.sellerStakeMinor > 0 ? <tr><th scope="row">Verkäufer bleibt beteiligt</th><td>{chf(property.sellerStakeMinor)}</td></tr> : null}
               <tr><th scope="row">Anleger über diese Plattform</th><td>{chf(property.sharesOffered * property.sharePriceMinor)}</td></tr>
-              <tr className="sums-total"><th scope="row">Hauspreis</th><td>{chf(property.valueMinor)}</td></tr>
+              <tr className="sums-total"><th scope="row">Kaufpreis</th><td>{chf(property.valueMinor)}</td></tr>
             </tbody>
           </table>
         </div>

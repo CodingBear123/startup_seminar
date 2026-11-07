@@ -4,7 +4,7 @@ import { Street } from "@/components/house";
 import { listProperties } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Häuser" };
+export const metadata: Metadata = { title: "Immobilien" };
 
 const FILTERS = [
   { key: "", label: "Alle" },
@@ -26,9 +26,9 @@ export default async function HousesPage({ searchParams }: { searchParams: Promi
     <main>
       <div className="market-head">
         <div className="market-head-inner">
-          <h1>Häuser</h1>
-          <p className="lead">Jedes farbige Steinchen ist bereits verkauft. Die gestrichelte Linie markiert das Mindestziel, ab dem das Haus gekauft wird.</p>
-          <div className="chips" role="group" aria-label="Häuser filtern">
+          <h1>Immobilien</h1>
+          <p className="lead">Jedes farbige Steinchen ist bereits verkauft. Die gestrichelte Linie markiert das Mindestziel, ab dem die Immobilie gekauft wird.</p>
+          <div className="chips" role="group" aria-label="Immobilien filtern">
             {FILTERS.map((item) => {
               const params = new URLSearchParams();
               if (q) params.set("q", q);
@@ -44,8 +44,8 @@ export default async function HousesPage({ searchParams }: { searchParams: Promi
           <Street properties={properties} />
         ) : (
           <div className="empty">
-            <p>Kein Haus passt zu dieser Suche. Suche nach einem Ort oder einer PLZ.</p>
-            <Link href="/haeuser" className="button">Alle Häuser ansehen</Link>
+            <p>Keine Immobilie passt zu dieser Suche. Suche nach einem Ort oder einer PLZ.</p>
+            <Link href="/haeuser" className="button">Alle Immobilien ansehen</Link>
           </div>
         )}
       </div>
