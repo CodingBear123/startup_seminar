@@ -162,7 +162,7 @@ test("Kaufen, Miete verdienen, verkaufen und zurücksetzen", async ({ page }) =>
   // Nach der Investition geht es mit einem Klick zurück in die Präsentation.
   await page.getByRole("link", { name: "Weiter zu «Kosten»" }).click();
   await expect(page).toHaveURL(/\/#kosten$/);
-  await expect(page.getByRole("heading", { level: 2, name: "Was dich das kostet und was es dir bringt" })).toBeInViewport();
+  await expect(page.getByRole("heading", { level: 2, name: "Was dich das kostet" })).toBeInViewport();
 
   await page.goto("/haeuser/lindenhof");
   await expect(page.getByText("Testperson (du)")).toBeVisible();

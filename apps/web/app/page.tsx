@@ -46,7 +46,7 @@ export default async function Home() {
         </HouseExplorer>
       </Segment>
 
-      <Segment id="kosten" title="Was dich das kostet und was es dir bringt">
+      <Segment id="kosten" title="Was dich das kostet">
         <div className="costs">
           <EntryStack />
           <div>
