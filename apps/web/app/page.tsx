@@ -55,19 +55,6 @@ export default async function Home() {
               <li><strong>0,75&nbsp;%</strong> pro Jahr</li>
               <li><strong>0&nbsp;%</strong> Agio und fixe Gebühren</li>
             </ul>
-            <div className="scroll-x">
-              <table className="compare">
-                <thead>
-                  <tr><th scope="col"><span className="sr-only">Merkmal</span></th><th scope="col">Direkt kaufen</th><th scope="col">Immobilienfonds</th><th scope="col">Anteile an der Immobilie</th></tr>
-                </thead>
-                <tbody>
-                  <tr><th scope="row">Einstieg</th><td>{"Meist ab CHF 100'000"}</td><td>Niedrig</td><td>{"CHF 1'000 oder Sparplan ab CHF 50 im Monat"}</td></tr>
-                  <tr><th scope="row">Immobilie selbst wählen</th><td>Ja</td><td>Nein</td><td>Ja</td></tr>
-                  <tr><th scope="row">Aufpreis auf den Wert</th><td>Keiner</td><td>Rund 30 % und mehr</td><td>Keiner</td></tr>
-                  <tr><th scope="row">Gebühren</th><td>Notar, Grundbuch, Makler</td><td>Laut Fonds</td><td>8 % beim Einstieg (Sparplan 1 %), 0,75 % pro Jahr, kein Agio, keine fixen Gebühren</td></tr>
-                </tbody>
-              </table>
-            </div>
             <ul className="trust">
               <li><strong>Echte Aktien.</strong> Pro Immobilie eine eigene AG, deine Anteile sind Registerwertrechte nach dem DLT-Gesetz.</li>
               <li><strong>Geld sicher geparkt.</strong> Bis zum Kauf liegt es auf dem Kapitaleinzahlungskonto der Partnerbank. Kommt die Summe nicht zusammen, erhältst du alles zurück.</li>
