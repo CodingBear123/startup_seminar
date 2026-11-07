@@ -28,7 +28,7 @@ export const TEAM: { name: string; role: string; career: string; email: string }
 export const FOUR_PS = [
   { title: "Produkt", lines: ["Echte Aktien an einzelnen Schweizer Mehrfamilienhäusern, Bestand und Neubau.", "Du wählst die Immobilie selbst und erhältst deinen Teil der Mieten."] },
   { title: "Promotion", lines: ["Warteliste mit unverbindlichen Zusagen, Empfehlungsprogramm, soziale Medien und Finanz-Podcasts.", "Ziel 2027: 1'000 Personen auf der Warteliste."] },
-  { title: "Preis", lines: ["Ab CHF 1'000 oder im Sparplan ab CHF 50 im Monat, ohne fixe Gebühren und ohne Agio.", "8 % beim Einstieg, 1 % im Sparplan, 0,75 % pro Jahr."] },
+  { title: "Preis", lines: ["Ab CHF 1'000 oder im Sparplan ab CHF 50 im Monat, ohne fixe Gebühren und ohne Agio."] },
   { title: "Place", lines: ["In der App und auf der Website, von der Identitätsprüfung bis zur Dividende.", "Heute gibt es den Prototyp."] },
 ];
 
