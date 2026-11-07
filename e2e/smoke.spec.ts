@@ -139,9 +139,9 @@ test("Kaufen, Miete verdienen, verkaufen und zurücksetzen", async ({ page }) =>
 
   await expect(page.getByRole("heading", { name: "Anteile an Lindenhof kaufen" })).toBeVisible();
   await expect(page.getByLabel(/^Anteile/)).toHaveValue("10");
-  await expect(page.getByRole("row", { name: /Du bezahlst/ })).toContainText("1'015.00");
+  await expect(page.getByRole("row", { name: /Du bezahlst/ })).toContainText("1'080.00");
   await page.getByLabel(/^Anteile/).fill("15");
-  await expect(page.getByRole("row", { name: /Du bezahlst/ })).toContainText("1'522.50");
+  await expect(page.getByRole("row", { name: /Du bezahlst/ })).toContainText("1'620.00");
   await page.getByLabel("Dein Name auf dem Klingelschild").fill("Testperson");
   await page.getByRole("button", { name: "Anteile kaufen" }).click();
 

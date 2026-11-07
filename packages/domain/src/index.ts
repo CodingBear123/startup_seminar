@@ -18,7 +18,7 @@ export function formatMoney(amountMinor: number, currency: string): string {
 }
 
 // Gebühren nach dem Finanz-Exposé vom 2026-11-06: keine fixen Gebühren, kein Agio.
-export const BUY_FEE_BP = 150;
+export const BUY_FEE_BP = 800;
 export const SAVINGS_FEE_BP = 100;
 export const SALE_FEE_BP = 50;
 export const MANAGEMENT_FEE_BP = 75;
@@ -93,7 +93,7 @@ export function quotePurchase(shares: number, sharePriceMinor: number) {
   return { grossMinor, feeMinor, totalMinor: grossMinor + feeMinor };
 }
 
-/** Im Sparplan kauft jede Einzahlung Anteile, mit 1 % statt 1,5 % Gebühr. */
+/** Im Sparplan kauft jede Einzahlung Anteile, mit 1 % statt 8 % Gebühr. */
 export function quoteSavings(monthlyMinor: number) {
   return { monthlyMinor, feeMinor: percentOf(monthlyMinor, SAVINGS_FEE_BP), totalMinor: monthlyMinor + percentOf(monthlyMinor, SAVINGS_FEE_BP) };
 }

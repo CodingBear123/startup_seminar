@@ -50,6 +50,11 @@ export default async function Home() {
         <div className="costs">
           <EntryStack />
           <div>
+            <ul className="fees" aria-label="Unsere Kosten">
+              <li><strong>8&nbsp;%</strong> beim Einstieg</li>
+              <li><strong>0,75&nbsp;%</strong> pro Jahr</li>
+              <li><strong>0&nbsp;%</strong> Agio und fixe Gebühren</li>
+            </ul>
             <div className="scroll-x">
               <table className="compare">
                 <thead>
@@ -59,7 +64,7 @@ export default async function Home() {
                   <tr><th scope="row">Einstieg</th><td>{"Meist ab CHF 100'000"}</td><td>Niedrig</td><td>{"CHF 1'000 oder Sparplan ab CHF 50 im Monat"}</td></tr>
                   <tr><th scope="row">Immobilie selbst wählen</th><td>Ja</td><td>Nein</td><td>Ja</td></tr>
                   <tr><th scope="row">Aufpreis auf den Wert</th><td>Keiner</td><td>Rund 30 % und mehr</td><td>Keiner</td></tr>
-                  <tr><th scope="row">Gebühren</th><td>Notar, Grundbuch, Makler</td><td>Laut Fonds</td><td>1,5 % beim Kauf (Sparplan 1 %), 0,75 % pro Jahr, keine fixen Gebühren</td></tr>
+                  <tr><th scope="row">Gebühren</th><td>Notar, Grundbuch, Makler</td><td>Laut Fonds</td><td>8 % beim Einstieg (Sparplan 1 %), 0,75 % pro Jahr, kein Agio, keine fixen Gebühren</td></tr>
                 </tbody>
               </table>
             </div>

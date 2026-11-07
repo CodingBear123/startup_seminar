@@ -53,8 +53,8 @@ describe("Ausschüttung", () => {
 });
 
 describe("Kauf und Verkauf", () => {
-  it("rechnet beim Kauf 1,5 % Gebühr dazu", () => {
-    expect(quotePurchase(5, 10_000)).toEqual({ grossMinor: 50_000, feeMinor: 750, totalMinor: 50_750 });
+  it("rechnet beim Kauf 8 % Gebühr dazu", () => {
+    expect(quotePurchase(5, 10_000)).toEqual({ grossMinor: 50_000, feeMinor: 4_000, totalMinor: 54_000 });
   });
 
   it("rechnet im Sparplan 1 % Gebühr dazu", () => {
