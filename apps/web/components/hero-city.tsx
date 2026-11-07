@@ -541,7 +541,7 @@ export function HeroCity() {
         <canvas ref={canvas} className="hero-canvas" aria-hidden="true" />
 
         <div className="hero-main">
-          <h1 id="start-title" className="hero-title">Ab CHF&nbsp;50 im Monat zum Immobilieninvestor.</h1>
+          <h1 id="start-title" className="hero-title">Ab CHF&nbsp;50 zum Immobilieninvestor.</h1>
           <div className="hero-text">
             <p>Knapp zwei Drittel der Haushalte in der Schweiz (64 %) wohnen zur Miete und profitieren nicht von steigenden Immobilienwerten. Hier wählst du das Haus selbst und erhältst deinen Teil der Mieten und des Wertzuwachses.</p>
             <div className="hero-action">

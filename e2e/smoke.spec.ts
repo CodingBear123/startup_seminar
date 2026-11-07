@@ -8,7 +8,7 @@ const waitForHydration = (page: Page) =>
 
 test("Startseite zeigt die Häuser", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Ab CHF 50 im Monat");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Ab CHF 50 zum Immobilieninvestor");
   await expect(page.getByRole("link", { name: /Lindenhof/ }).first()).toBeVisible();
 });
 

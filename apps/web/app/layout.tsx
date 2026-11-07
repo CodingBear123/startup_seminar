@@ -22,7 +22,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="site-header">
           <Link href="/" className="wordmark">
-            <span className="wordmark-tiles" aria-hidden="true"><i /><i /><i /><i /></span>
+            <svg className="wordmark-mark" viewBox="0 0 21 21" aria-hidden="true">
+              <rect x="0" y="0" width="6.6" height="6.6" rx="1.3" fill="#3f8577" />
+              <rect x="7.2" y="0" width="6.6" height="6.6" rx="1.3" fill="var(--enamel)" />
+              <rect x="14.4" y="0" width="6.6" height="6.6" rx="1.3" fill="#94403a" />
+              <rect x="7.2" y="7.2" width="6.6" height="6.6" rx="1.3" fill="var(--enamel)" />
+              <rect x="7.7" y="14.9" width="5.6" height="5.6" rx="1" fill="var(--own)" stroke="var(--ink)" strokeWidth="1" />
+            </svg>
             {BRAND}
           </Link>
           <form action="/haeuser" role="search" className="market-search">
