@@ -103,8 +103,8 @@ test("Klick auf ein Haus klappt die Fassade auf, Klick im Kreuz zeigt den Anbiet
   await expect(houses.getByRole("heading", { name: "Lindenhof" })).toHaveCount(0);
 
   const rivals = page.locator("#wettbewerb");
-  await rivals.getByRole("button", { name: "Crowdhouse", exact: true }).click();
-  await expect(rivals.getByText("CHF 100'000")).toBeVisible();
+  await rivals.getByRole("button", { name: "Miteigentum, grosse Beträge", exact: true }).click();
+  await expect(rivals.getByText("Rund CHF 100'000")).toBeVisible();
   await rivals.getByRole("button", { name: "Tessera" }).click();
   await expect(rivals.getByRole("heading", { name: "Unser Unterschied" })).toBeVisible();
 });

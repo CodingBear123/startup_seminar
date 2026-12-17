@@ -53,23 +53,21 @@ export interface Competitor {
   market: string;
 }
 
-/** Stand der Recherche: 2026-11-06, siehe Abschnitt 8 der Projektnotiz. */
+/** Stand der Recherche: November 2026. Die Angaben sind gerundet und stammen aus öffentlichen Anbieterangaben. */
 export const COMPETITORS: Competitor[] = [
   { name: "Tessera", x: 88, y: 10, own: true, minimum: "CHF 1'000 oder Sparplan ab CHF 50 im Monat", form: "Echte Aktien einer AG pro Immobilie", objects: "Bestand und Neubau, selbst gewählt", market: "Ab 2028" },
   { name: "Direktkauf", x: 12, y: 9, minimum: "Das Eigenkapital für eine ganze Immobilie", form: "Eigene Immobilie", objects: "Frei wählbar", market: "Verkauf über Makler" },
-  { name: "Crowdhouse", x: 16, y: 27, minimum: "CHF 100'000", form: "Miteigentum im Grundbuch", objects: "Laut Produktseite Bestand, auf der Startseite auch Neubauten", market: "Über die Plattform, mit Warteliste" },
-  { name: "Crowdhouse kotiert", x: 62, y: 27, minimum: "Laut Crowdhouse ab wenigen Tausend Franken", form: "Kotierte Aktien", objects: "Bestand", market: "BX Swiss, über das eigene Bankdepot" },
-  { name: "Foxstone", x: 37, y: 13, minimum: "CHF 25'000", form: "Miteigentum", objects: "Bestehend und vermietet", market: "Laut ImmoScout24 (2024) ja" },
-  { name: "Crowdli", x: 37, y: 31, minimum: "CHF 25'000", form: "Miteigentum, seit April 2025 Teil von Finexity", objects: "Eine vollvermietete Immobilie gelistet, ausfinanziert", market: "Nicht genannt" },
-  { name: "Imvesters", x: 40, y: 44, minimum: "CHF 20'000", form: "Miteigentum", objects: "Renditeobjekte", market: "Nicht genannt" },
-  { name: "Raizers", x: 80, y: 86, minimum: "Ab EUR 100, auf Projektkarten EUR 1'000", form: "Finanzierung von Bauträgern, kein Eigentum", objects: "Entwicklungsprojekte. Zugang aus der Schweiz nicht bestätigt", market: "Nicht geprüft" },
+  { name: "Miteigentum, grosse Beträge", x: 16, y: 27, minimum: "Rund CHF 100'000", form: "Miteigentum im Grundbuch", objects: "Vor allem Bestandsobjekte", market: "Über die Plattform, teils mit Warteliste" },
+  { name: "Miteigentum, mittlere Beträge", x: 38, y: 30, minimum: "Rund CHF 20'000 bis 25'000", form: "Miteigentum", objects: "Vermietete Renditeobjekte, kleine Auswahl", market: "Meist nicht angeboten" },
+  { name: "Kotierte Immobilienaktien", x: 62, y: 27, minimum: "Wenige tausend Franken", form: "An der Börse kotierte Aktien", objects: "Bestand", market: "Börse, über das eigene Bankdepot" },
+  { name: "Bauprojekt-Crowdfunding", x: 80, y: 86, minimum: "Ab rund 100 Euro", form: "Finanzierung von Bauträgern, kein Eigentum", objects: "Entwicklungsprojekte", market: "Meist nicht angeboten" },
   { name: "Immobilienfonds", x: 72, y: 66, minimum: "Tief, ein Fondsanteil", form: "Fondsanteile", objects: "Breit gestreut, keine gewählte Immobilie", market: "Bei kotierten Fonds täglich an der Börse" },
 ];
 
 export const COMPETITION_TEXT = [
-  { title: "Unsere Konkurrenz", text: "Crowdhouse, Foxstone, Crowdli und Imvesters mit Miteigentum, Raizers mit Geld für Bauprojekte, dazu Immobilienfonds." },
-  { title: "Ihr Vorsprung", text: "Crowdhouse und Foxstone haben Anleger, Objekte und einen Zweitmarkt. Crowdhouse bietet seit 2025 kotierte Aktien ab wenigen Tausend Franken über das Bankdepot. Fonds sind etabliert und einfach zu kaufen." },
-  { title: "Unser Unterschied", text: "Ab CHF 1'000 für eine selbst gewählte Immobilie oder per Sparplan ab CHF 50 im Monat, kein Agio, keine fixen Gebühren, alles in einer App. Miteigentum beginnt bei den laufenden Angeboten bei CHF 20'000." },
+  { title: "Unsere Konkurrenz", text: "Plattformen für Miteigentum, kotierte Immobilienaktien, Crowdfunding für Bauprojekte und Immobilienfonds." },
+  { title: "Ihr Vorsprung", text: "Etablierte Anbieter haben Anleger, Objekte und teils einen Zweitmarkt. Kotierte Aktien sind schon ab wenigen tausend Franken über das Bankdepot erhältlich. Fonds sind bewährt und einfach zu kaufen." },
+  { title: "Unser Unterschied", text: "Ab CHF 1'000 für eine selbst gewählte Immobilie oder per Sparplan ab CHF 50 im Monat, kein Agio, keine fixen Gebühren, alles in einer App. Miteigentum beginnt bei den meisten Angeboten bei mehreren zehntausend Franken." },
 ];
-export const COMPETITION_SOURCE = "Angaben der Anbieter-Websites, zu Imvesters von Swisspeers, zu Foxstones Zweitmarkt von ImmoScout24, zu den kotierten Crowdhouse-Aktien ein Markenbericht von Crowdhouse im Beobachter (2025). Stand: 7. November 2026.";
+export const COMPETITION_SOURCE = "Öffentliche Angaben der Anbieter, gerundet. Stand: November 2026.";
 
