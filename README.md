@@ -1,19 +1,46 @@
 # Tessera
 
-**Anteile an Schweizer Mehrfamilienhäusern, ab CHF 50 im Monat.**
-Tessera ist der Arbeitstitel einer Plattform, auf der Privatpersonen ein einzelnes Haus auswählen, Anteile daran kaufen und ihren Teil der Mieten erhalten. Dieses Repository enthält die Demo-Website dazu.
+**Ab CHF 50 im Monat zum Immobilieninvestor.**
+Tessera macht einzelne Schweizer Mehrfamilienhäuser für kleine Beträge zugänglich. Man wählt ein Haus, kauft Anteile daran und erhält seinen Teil der Mieten.
 
-> **Demo, kein Produkt.** Die Häuser sind erfunden, es fliesst kein echtes Geld, und es gibt keinen Login. Die Seite ist für die lokale Präsentation gedacht und darf so nicht öffentlich betrieben werden (siehe [docs/security.md](docs/security.md)).
+![Startseite: eine Stadt aus Fassaden](docs/screenshots/start.png)
 
-![Startseite mit der Stadt aus Fassaden](docs/screenshots/start.png)
+## Die Idee
 
-## Worum es geht
+Knapp zwei Drittel der Haushalte in der Schweiz wohnen zur Miete und profitieren nicht von steigenden Immobilienwerten. Wer investieren will, braucht meist ein grosses Vermögen oder muss sich mit Fonds begnügen, bei denen man nicht weiss, welche Häuser dahinterstehen.
 
-Knapp zwei Drittel der Haushalte in der Schweiz wohnen zur Miete und profitieren nicht von steigenden Immobilienwerten. Tessera macht einzelne Häuser für kleine Beträge zugänglich: Man sieht Adresse, Mieten und Kosten, aus denen sich die Ausschüttung ergibt, und kauft Anteile entweder einmalig oder per Sparplan.
+Bei Tessera sieht man jede Adresse, die Mieten und die Kosten, aus denen sich die Ausschüttung ergibt. Ein Anteil gehört zu genau einem Haus. Man kann einmalig ab CHF 1'000 einsteigen oder per Sparplan ab CHF 50 im Monat, und ab 2028 Anteile an andere Anleger weitergeben.
 
-Das Projekt entstand im Startup-Seminar der Universität Zürich (HS26) als Teamarbeit. Die Website, das Finanzmodell, die rechtlichen Grundlagen und die Positionierung haben wir gemeinsam erarbeitet. Die Zahlen in der Demo sind Annahmen.
+Der Name kommt vom Mosaik: Eine Tessera ist ein einzelnes Steinchen, und aus vielen kleinen Beiträgen entsteht ein ganzes Haus.
+
+## So funktioniert es
+
+1. **Immobilie wählen.** Jede Adresse, die Mieten und die Kosten sind sichtbar.
+2. **Anteile kaufen.** Einmalig oder per Sparplan. Jeder Anteil ist eine Aktie der Gesellschaft, der die Immobilie gehört.
+3. **Miete verdienen.** Der Anteil an den Mieten wächst jeden Monat, die Auszahlung erfolgt einmal im Jahr.
+4. **Weitergeben, wenn man will.** Anteile lassen sich später im Zweitmarkt an andere Anleger verkaufen.
+
+![Kapitel «So funktioniert es» in der Präsentation](docs/screenshots/kamerafahrt.png)
+
+## Die Demo
+
+Zum Projekt gehört eine lauffähige Website mit erfundenen Häusern und ohne echtes Geld.
+
+- **Marktplatz** mit Häusern, Finanzierungsstand und Mindestziel. Ein Haus wird gekauft, sobald das Mindestziel erreicht ist.
+- **Rechner** auf jeder Hausseite: Man wählt den Betrag und sieht sofort Anteile, Ertrag pro Monat und Jahr sowie die Gebühren.
+- **Kaufen und verkaufen** mit Portfolio und Auszahlung.
+- **Zeitraffer:** Auf Knopfdruck vergeht ein Monat, und die Mieten werden gebucht.
+- **Pitch-Präsentation** als eine einzige Kamerafahrt über ein Haus, in dem jedes Fenster ein Kapitel ist.
+
+| Marktplatz | Hausseite mit Rechner |
+|---|---|
+| ![Marktplatz mit vier Häusern](docs/screenshots/marktplatz.png) | ![Detailseite eines Hauses](docs/screenshots/haus.png) |
+
+Die Häuser sind aus Mosaikformen gezeichnet: Platten, Backstein, Fensterbänder, Balkone und Sonnenstoren. Die Farben bleiben ruhig, und die Bewegung beschränkt sich auf eine Kamerafahrt statt vieler kleiner Effekte.
 
 ## Team
+
+Entstanden im Startup-Seminar der Universität Zürich (HS26), gemeinsam im Team.
 
 | Name | Bereich |
 |---|---|
@@ -22,74 +49,21 @@ Das Projekt entstand im Startup-Seminar der Universität Zürich (HS26) als Team
 | Eman Podbicanin | Recht |
 | Linus Schmucki | Marketing |
 
-## Was die Demo kann
+## Stand
 
-- **Marktplatz** mit Häusern, Finanzierungsstand und Mindestziel. Ab dem Mindestziel gilt ein Haus als gekauft, bis dahin sind die Zahlungen nur Zusagen.
-- **Anteile kaufen und verkaufen** mit Gebührenrechnung, Mindesteinsatz (CHF 1'000 direkt, Sparplan ab CHF 50) und Prüfung auf dem Server.
-- **Portfolio** mit Anteilen, Mietertrag und Auszahlung nach Verrechnungssteuer.
-- **Zeitraffer:** Die Demo bucht auf Knopfdruck einen Monat Miete auf alle Häuser.
-- **Pitch-Seite** mit einer einzigen Kamerafahrt über ein Haus, in dem jedes Fenster ein Kapitel ist.
+Die Demo ist fertig und wurde für die Pitches im Seminar gebaut. Die Zahlen darin sind Annahmen des Teams. Nicht umgesetzt sind eine mobile App, Login, echte Zahlungen und die rechtliche Prüfung (Geldwäscherei, FINMA, Lex Koller). Die Seite ist für die lokale Präsentation gedacht und nicht für den öffentlichen Betrieb.
 
-| Kamerafahrt | Marktplatz |
-|---|---|
-| ![Kapitel «So funktioniert es» nach der Kamerafahrt](docs/screenshots/kamerafahrt.png) | ![Marktplatz mit vier Häusern](docs/screenshots/marktplatz.png) |
+## Demo selbst starten
 
-![Detailseite eines Hauses mit Rechner](docs/screenshots/haus.png)
-
-## Technik
-
-| Bereich | Umsetzung |
-|---|---|
-| Frontend | Next.js (App Router) mit Server Actions, TypeScript |
-| Fachlogik | Eigenes Paket `packages/domain` ohne Abhängigkeiten |
-| Datenbank | PostgreSQL mit Drizzle, versionierte Migrationen |
-| Grafik | Häuser als SVG aus Formen, erzeugt in `apps/web/lib/facade.ts` |
-| Tests | Vitest für die Fachlogik, Playwright für den Browser |
-| CI | GitHub Actions: Lint, Typecheck, Tests, Build, Browser-Tests |
-
-```
-apps/web         Seiten, Komponenten, Server Actions
-packages/domain  Beträge, Gebühren, Rendite, Kauf- und Verkaufsregeln
-packages/db      Schema, Migrationen, Demodaten
-e2e              Browser-Tests
-docs/            Stack-Entscheid, Schnittstellen, Sicherheit
-DESIGN.md        Gestaltungsgrundlage
-```
-
-### Technische Entscheide
-
-- **Fachregeln im eigenen Paket.** Gebühren, Mindestbeträge und Renditeberechnung liegen in `packages/domain` und sind getestet. Die Oberfläche rechnet nichts selbst, und das Paket liesse sich später in einen eigenen Dienst übernehmen. Begründung in [docs/decisions/0001-stack.md](docs/decisions/0001-stack.md).
-- **Beträge sind ganze Zahlen** in der kleinsten Einheit, nie Fliesskommazahlen.
-- **Buchungen sind gegen Fehler abgesichert.** Ein Kauf sperrt das Haus (`for update`), die Datenbank prüft die Grenze zusätzlich mit einem Check, und jedes Formular trägt einen eindeutigen `requestKey` gegen doppeltes Absenden. Die Server Actions prüfen alle Werte erneut. Details in [docs/security.md](docs/security.md).
-- **Bewusst begrenzt.** Wo die Demo etwas vereinfacht oder erfindet, steht das in [docs/decisions/0002-tessera-website.md](docs/decisions/0002-tessera-website.md).
-
-### Gestaltung
-
-Eine Tessera ist ein Steinchen eines Mosaiks, und daraus ist die Seite gebaut: Die Häuser sind Mosaike aus Platten, Backstein, Fenstern, Balkonen und Sonnenstoren, die Farben bleiben bei Verputz, Emailblau und den Fassaden. Die Bewegung ist reduziert, es gibt eine einzige Kamerafahrt statt vieler kleiner Effekte, und mit der Taste `T` lässt sich auf eine Überblendung umschalten. Die Regeln dazu stehen in [DESIGN.md](DESIGN.md).
-
-## Lokal starten
-
-Voraussetzungen: Node.js 22 oder neuer und eine lokale PostgreSQL-Datenbank.
+Gebaut mit Next.js, TypeScript und PostgreSQL. Voraussetzung sind Node.js 22 oder neuer und eine lokale PostgreSQL-Datenbank.
 
 ```bash
 npm install
-cp .env.example .env          # DATABASE_URL anpassen, falls nötig
+cp .env.example .env
 createdb startup_seminar
 npm run db:migrate
 npm run db:seed
 npm run dev                   # http://localhost:3000
 ```
 
-Tests:
-
-```bash
-npm test                      # Fachlogik
-npm run typecheck
-npm run test:e2e              # Browser-Tests, brauchen die Datenbank startup_seminar_test
-```
-
-Auf einem Mac startet `npm run present` die gebaute Demo in Chrome im Vollbild, so wie sie im Pitch lief.
-
-## Stand
-
-Entstanden im November 2026. Die Website ist als Demo fertig. Eine mobile App, ein Login, echte Zahlungen und die rechtliche Prüfung (Geldwäscherei, FINMA, Lex Koller) sind nicht umgesetzt.
+Weitere Hintergründe stehen in [DESIGN.md](DESIGN.md) und im Ordner [docs](docs).
