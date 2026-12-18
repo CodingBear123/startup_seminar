@@ -9,7 +9,7 @@ Tessera macht einzelne Schweizer Mehrfamilienhäuser für kleine Beträge zugän
 
 ## Das Projekt
 
-**Startup-Seminar der Universität Zürich (HS26), Team 3.** Im Seminar bauten wir in 48 Stunden ein Startup: von der Idee über Finanzplan, Rechtsprüfung und Marketing bis zu einem lauffähigen Prototyp, den wir live gepitcht haben. Tessera ist das Ergebnis.
+**Startup-Seminar der Universität Zürich (HS26), Team 3.** Im Seminar bauten wir in 48 Stunden ein Startup: von der Idee über Finanzplan, Rechtsprüfung und Marketing bis zu einem lauffähigen Prototyp, den wir live vor Investoren gepitcht haben. Tessera ist das Ergebnis.
 
 | Name | Bereich |
 |---|---|
