@@ -5,6 +5,19 @@ Tessera macht einzelne Schweizer Mehrfamilienhäuser für kleine Beträge zugän
 
 ![Startseite: eine Stadt aus Fassaden](docs/screenshots/start.png)
 
+## Das Projekt
+
+**Startup-Seminar der Universität Zürich (HS26), Team 3.** Im Seminar bauten wir in 48 Stunden ein Startup: von der Idee über Finanzplan, Rechtsprüfung und Marketing bis zu einem lauffähigen Prototyp, den wir live gepitcht haben. Tessera ist das Ergebnis.
+
+| Name | Bereich |
+|---|---|
+| Leopold Speidel | Technik |
+| Leon Sendlinger | Finanzen |
+| Eman Podbicanin | Recht |
+| Linus Schmucki | Marketing |
+
+Die Website wurde parallel zu Finanzmodell, Rechtsnotiz und Pitch-Inhalten gebaut und laufend an deren Stand angepasst.
+
 ## Die Idee
 
 Knapp zwei Drittel der Haushalte in der Schweiz wohnen zur Miete und profitieren nicht von steigenden Immobilienwerten. Wer investieren will, braucht meist ein grosses Vermögen oder muss sich mit Fonds begnügen, bei denen man nicht weiss, welche Häuser dahinterstehen.
@@ -38,20 +51,9 @@ Zum Projekt gehört eine lauffähige Website mit erfundenen Häusern und ohne ec
 
 Die Häuser sind aus Mosaikformen gezeichnet: Platten, Backstein, Fensterbänder, Balkone und Sonnenstoren. Die Farben bleiben ruhig, und die Bewegung beschränkt sich auf eine Kamerafahrt statt vieler kleiner Effekte.
 
-## Team
-
-Entstanden im Startup-Seminar der Universität Zürich (HS26) von Team 3.
-
-| Name | Bereich |
-|---|---|
-| Leopold Speidel | Technik |
-| Leon Sendlinger | Finanzen |
-| Eman Podbicanin | Recht |
-| Linus Schmucki | Marketing |
-
 ## Stand
 
-Die Demo ist fertig und wurde für die Pitches im Seminar gebaut. Die Zahlen darin sind Annahmen des Teams. Nicht umgesetzt sind eine mobile App, Login, echte Zahlungen und die rechtliche Prüfung (Geldwäscherei, FINMA, Lex Koller). Die Seite ist für die lokale Präsentation gedacht und nicht für den öffentlichen Betrieb.
+Der Prototyp entstand für die Pitches im Seminar. Die Zahlen darin sind Annahmen des Teams. Nicht umgesetzt sind eine mobile App, Login, echte Zahlungen und die rechtliche Prüfung (Geldwäscherei, FINMA, Lex Koller). Die Seite ist für die lokale Präsentation gedacht und nicht für den öffentlichen Betrieb.
 
 ## Demo selbst starten
 
