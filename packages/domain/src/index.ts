@@ -29,6 +29,8 @@ export const SAVINGS_MINIMUM_MINOR = 5_000;
 export const PURCHASE_MINIMUM_MINOR = 100_000;
 /** Die Demo beginnt Anfang 2027, jedes Vorspulen ist ein Jahr. */
 export const SIMULATION_START_YEAR = 2027;
+/** Ab diesem Jahr lassen sich Anteile im Zweitmarkt weitergeben. */
+export const SECONDARY_MARKET_START_YEAR = 2028;
 
 export interface HouseFinance {
   valueMinor: number;
@@ -46,7 +48,7 @@ export interface Funding {
 }
 
 export type FundingStatus = "collecting" | "minimum_reached" | "fully_funded";
-export type TradeError = "invalid_shares" | "not_enough_shares" | "below_minimum";
+export type TradeError = "invalid_shares" | "not_enough_shares" | "below_minimum" | "market_closed";
 
 function percentOf(amountMinor: number, bp: number): number {
   return Math.round((amountMinor * bp) / 10_000);
@@ -125,16 +127,22 @@ export function minimumPurchaseShares(funding: Funding & { sharePriceMinor: numb
   return Math.max(Math.min(Math.ceil(PURCHASE_MINIMUM_MINOR / funding.sharePriceMinor), sharesAvailable(funding)), 1);
 }
 
-export function checkPurchase(shares: number, funding: Funding & { sharePriceMinor?: number }): TradeError | null {
+export function checkPurchase(shares: number, funding: Funding & { sharePriceMinor: number }): TradeError | null {
   if (!Number.isInteger(shares) || shares < 1) return "invalid_shares";
   if (shares > sharesAvailable(funding)) return "not_enough_shares";
-  if (funding.sharePriceMinor && shares < minimumPurchaseShares({ ...funding, sharePriceMinor: funding.sharePriceMinor })) return "below_minimum";
+  if (shares < minimumPurchaseShares(funding)) return "below_minimum";
   return null;
 }
 
-export function checkSale(shares: number, sharesHeld: number): TradeError | null {
+/** Der Zweitmarkt öffnet Anfang 2028, in der Demo also nach dem ersten Vorspulen. */
+export function secondaryMarketOpen(simulatedMonths: number): boolean {
+  return SIMULATION_START_YEAR * 12 + simulatedMonths >= SECONDARY_MARKET_START_YEAR * 12;
+}
+
+export function checkSale(shares: number, sharesHeld: number, simulatedMonths: number): TradeError | null {
   if (!Number.isInteger(shares) || shares < 1) return "invalid_shares";
-  return shares > sharesHeld ? "not_enough_shares" : null;
+  if (shares > sharesHeld) return "not_enough_shares";
+  return secondaryMarketOpen(simulatedMonths) ? null : "market_closed";
 }
 
 export function fundingStatus(funding: Funding): FundingStatus {

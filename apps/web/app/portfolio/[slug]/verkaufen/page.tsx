@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { TradeQuote } from "@/components/trade-quote";
 import { sellAction } from "@/lib/actions";
 import { SELL_ERRORS } from "@/lib/messages";
-import { getProperty, getSharesHeld } from "@/lib/store";
+import { secondaryMarketOpen } from "@seminar/domain";
+import { getInvestor, getProperty, getSharesHeld } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Anteile verkaufen" };
@@ -20,7 +21,7 @@ export default async function SellPage({ params, searchParams }: Props) {
   if (!property) notFound();
 
   const { fehler } = await searchParams;
-  const held = await getSharesHeld(property.id);
+  const [held, investor] = await Promise.all([getSharesHeld(property.id), getInvestor()]);
   const error = typeof fehler === "string" ? SELL_ERRORS[fehler] : undefined;
 
   return (
@@ -29,7 +30,9 @@ export default async function SellPage({ params, searchParams }: Props) {
       <h1>Anteile an {property.name} verkaufen</h1>
       {error ? <p className="callout" role="alert">{error}</p> : null}
 
-      {held > 0 ? (
+      {held > 0 && !secondaryMarketOpen(investor.simulatedMonths) ? (
+        <p className="callout">Der Zweitmarkt öffnet 2028. Spule im Portfolio ein Jahr vor, dann kannst du deine Anteile weitergeben. <Link href="/portfolio">Zum Portfolio</Link></p>
+      ) : held > 0 ? (
         <form action={sellAction} className="form">
           <input type="hidden" name="slug" value={property.slug} />
           <input type="hidden" name="requestKey" value={randomUUID()} />

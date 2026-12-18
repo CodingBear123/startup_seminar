@@ -3,6 +3,8 @@
 **Ab CHF 50 im Monat zum Immobilieninvestor.**
 Tessera macht einzelne Schweizer Mehrfamilienhäuser für kleine Beträge zugänglich. Man wählt ein Haus, kauft Anteile daran und erhält seinen Teil der Mieten.
 
+> Seminar-Prototyp mit erfundenen Häusern und ohne echtes Geld. Tessera ist kein reales Angebot.
+
 ![Startseite: eine Stadt aus Fassaden](docs/screenshots/start.png)
 
 ## Das Projekt
@@ -42,7 +44,7 @@ Zum Projekt gehört eine lauffähige Website mit erfundenen Häusern und ohne ec
 - **Marktplatz** mit Häusern, Finanzierungsstand und Mindestziel. Ein Haus wird gekauft, sobald das Mindestziel erreicht ist.
 - **Rechner** auf jeder Hausseite: Man wählt den Betrag und sieht sofort Anteile, Ertrag pro Monat und Jahr sowie die Gebühren.
 - **Kaufen und verkaufen** mit Portfolio und Auszahlung.
-- **Zeitraffer:** Auf Knopfdruck vergeht ein Monat, und die Mieten werden gebucht.
+- **Zeitraffer:** Auf Knopfdruck vergeht ein Jahr. Die Mieten werden gebucht, der Sparplan kauft Anteile, und ab 2028 lassen sich Anteile im Zweitmarkt verkaufen.
 - **Pitch-Präsentation** als eine einzige Kamerafahrt über ein Haus, in dem jedes Fenster ein Kapitel ist.
 
 | Marktplatz | Hausseite mit Rechner |
@@ -67,5 +69,7 @@ npm run db:migrate
 npm run db:seed
 npm run dev                   # http://localhost:3000
 ```
+
+Tests: `npm test` prüft Fachlogik und Datenbankzugriffe gegen die lokale Datenbank `startup_seminar_test` (vorher `createdb startup_seminar_test`), `npm run test:e2e` die Website im Browser.
 
 Weitere Hintergründe stehen in [DESIGN.md](DESIGN.md) und im Ordner [docs](docs).

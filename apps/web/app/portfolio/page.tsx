@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SIMULATION_START_YEAR, annualEarningsMinor, earnsRent, formatMoney, parseShares, payoutAfterWithholding, rentStarted } from "@seminar/domain";
+import { SIMULATION_START_YEAR, annualEarningsMinor, earnsRent, formatMoney, parseShares, payoutAfterWithholding, rentStarted, secondaryMarketOpen } from "@seminar/domain";
 import { Doorbell, HouseMosaic } from "@/components/house";
 import { NextChapter } from "@/components/next-chapter";
 import { PaymentDrop } from "@/components/payment-drop";
@@ -10,12 +10,12 @@ import { getInvestor, listHoldings, listProperties } from "@/lib/store";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Portfolio" };
 
-type Props = { searchParams: Promise<{ gekauft?: string; verkauft?: string; anteile?: string; jahr?: string; miete?: string; gespart?: string; ziel?: string; bezug?: string; sparplan?: string }> };
+type Props = { searchParams: Promise<{ gekauft?: string; verkauft?: string; anteile?: string; jahr?: string; miete?: string; gespart?: string; ziel?: string; bezug?: string; voll?: string; sparplan?: string }> };
 
 const chf = (minor: number) => formatMoney(minor, "CHF");
 
 export default async function PortfolioPage({ searchParams }: Props) {
-  const { gekauft, verkauft, anteile, jahr, miete, gespart, ziel, bezug, sparplan } = await searchParams;
+  const { gekauft, verkauft, anteile, jahr, miete, gespart, ziel, bezug, voll, sparplan } = await searchParams;
   const [investor, rows, properties] = await Promise.all([getInvestor(), listHoldings(), listProperties()]);
   const held = rows.filter((row) => row.shares > 0);
   const earned = rows.reduce((sum, row) => sum + row.earnedMinor, 0);
@@ -49,6 +49,7 @@ export default async function PortfolioPage({ searchParams }: Props) {
           {yearSaved > 0 ? ` Dein Sparplan hat ${yearSaved} ${yearSaved === 1 ? "Anteil" : "Anteile"} dazugekauft.` : ""}
           {ziel ? ` ${ziel} hat das Mindestziel erreicht.` : ""}
           {bezug ? ` ${bezug} ist bezogen und schüttet jetzt aus.` : ""}
+          {voll ? ` ${voll} ist voll finanziert, dein Sparplan pausiert. Wähle ein anderes Haus für deine Rate.` : ""}
         </p>
       ) : null}
       {sparplan && plan ? <p className="callout" role="status">Sparplan gestartet: {chf(investor.savingsMonthlyMinor)} pro Monat für {plan.name}.</p> : null}
@@ -93,7 +94,8 @@ export default async function PortfolioPage({ searchParams }: Props) {
                     </tbody>
                   </table>
                   {count > 0 && !earnsRent(property) ? <p className="note">Noch keine Miete: Das Mindestziel ist nicht erreicht.</p> : null}
-                  {count > 0 ? <Link href={`/portfolio/${property.slug}/verkaufen`} className="button button-quiet">Anteile verkaufen</Link> : null}
+                  {count > 0 && secondaryMarketOpen(months) ? <Link href={`/portfolio/${property.slug}/verkaufen`} className="button button-quiet">Anteile verkaufen</Link> : null}
+                  {count > 0 && !secondaryMarketOpen(months) ? <p className="note">Weitergeben im Zweitmarkt ab 2028.</p> : null}
                 </div>
                 {count > 0 ? <Doorbell names={property.bellNames.slice(0, 2)} ownName={investor.displayName} /> : null}
               </li>

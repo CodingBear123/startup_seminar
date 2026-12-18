@@ -15,6 +15,7 @@ import {
   quoteSale,
   quoteSavings,
   rentStarted,
+  secondaryMarketOpen,
   totalShares,
   type HouseFinance,
 } from "./index";
@@ -81,7 +82,7 @@ describe("Kauf und Verkauf", () => {
   });
 
   it("lehnt Käufe über die freien Anteile hinaus ab", () => {
-    const funding = { sharesSold: 90, sharesMinimum: 50, sharesOffered: 100 };
+    const funding = { sharesSold: 90, sharesMinimum: 50, sharesOffered: 100, sharePriceMinor: 1_000 };
     expect(checkPurchase(10, funding)).toBeNull();
     expect(checkPurchase(11, funding)).toBe("not_enough_shares");
     expect(checkPurchase(0, funding)).toBe("invalid_shares");
@@ -92,8 +93,14 @@ describe("Kauf und Verkauf", () => {
   });
 
   it("lehnt Verkäufe über den eigenen Bestand hinaus ab", () => {
-    expect(checkSale(3, 3)).toBeNull();
-    expect(checkSale(4, 3)).toBe("not_enough_shares");
+    expect(checkSale(3, 3, 12)).toBeNull();
+    expect(checkSale(4, 3, 12)).toBe("not_enough_shares");
+  });
+
+  it("öffnet den Zweitmarkt erst 2028", () => {
+    expect(secondaryMarketOpen(11)).toBe(false);
+    expect(secondaryMarketOpen(12)).toBe(true);
+    expect(checkSale(3, 3, 0)).toBe("market_closed");
   });
 });
 

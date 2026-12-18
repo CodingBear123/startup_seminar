@@ -15,4 +15,5 @@ export const SELL_ERRORS: Record<string, string> = {
   anteile: "Die Anzahl Anteile ist ungültig. Gib eine ganze Zahl ab 1 ein.",
   formular: "Das Formular ist abgelaufen. Prüfe die Angaben und verkaufe nochmals.",
   bestand: "So viele Anteile besitzt du nicht. Wähle weniger Anteile.",
+  zweitmarkt: "Der Zweitmarkt öffnet 2028. Spule im Portfolio ein Jahr vor, dann kannst du verkaufen.",
 };

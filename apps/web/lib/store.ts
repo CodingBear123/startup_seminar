@@ -85,12 +85,13 @@ export async function sellShares(input: { requestKey: string; slug: string; shar
 
     const [property] = await tx.select().from(properties).where(eq(properties.slug, input.slug));
     if (!property) return { ok: false, error: "unknown_property" };
+    const [investor] = await tx.select({ simulatedMonths: investors.simulatedMonths }).from(investors).where(eq(investors.id, DEMO_INVESTOR_ID));
     const [holding] = await tx
       .select({ shares: holdings.shares })
       .from(holdings)
       .where(and(eq(holdings.investorId, DEMO_INVESTOR_ID), eq(holdings.propertyId, property.id)))
       .for("update");
-    const error = checkSale(input.shares, holding?.shares ?? 0);
+    const error = checkSale(input.shares, holding?.shares ?? 0, investor?.simulatedMonths ?? 0);
     if (error) return { ok: false, error };
 
     const quote = quoteSale(input.shares, property.sharePriceMinor);
@@ -131,7 +132,14 @@ export async function stopSavingsPlan(): Promise<void> {
   await getDb().update(investors).set({ savingsPropertyId: null, savingsMonthlyMinor: 0, savingsCashMinor: 0 }).where(eq(investors.id, DEMO_INVESTOR_ID));
 }
 
-export type YearResult = { earnedMinor: number; savedShares: number; reached: string[]; opened: string[] };
+export type YearResult = {
+  earnedMinor: number;
+  savedShares: number;
+  reached: string[];
+  opened: string[];
+  /** Name des Hauses, wenn der Sparplan pausiert, weil alle Anteile verkauft sind. */
+  planFull: string | null;
+};
 
 /**
  * Spult die Demo um ein Jahr vor. Monat für Monat fliesst die Miete, der Sparplan kauft Anteile.
@@ -146,18 +154,24 @@ export async function advanceOneYear(): Promise<YearResult> {
       .from(holdings)
       .innerJoin(properties, eq(holdings.propertyId, properties.id))
       .where(eq(holdings.investorId, DEMO_INVESTOR_ID));
-    const result: YearResult = { earnedMinor: 0, savedShares: 0, reached: [], opened: [] };
+    const result: YearResult = { earnedMinor: 0, savedShares: 0, reached: [], opened: [], planFull: null };
 
-    // Die eigenen Häuser im Sammeln erreichen das Mindestziel, dann gehört das Haus der AG.
-    for (const row of rows) {
-      if (row.shares > 0 && !earnsRent(row.property)) {
-        row.property = { ...row.property, sharesSold: Math.max(row.property.sharesSold, row.property.sharesMinimum) };
-        await tx.update(properties).set({ sharesSold: row.property.sharesSold }).where(eq(properties.id, row.property.id));
-        result.reached.push(row.property.name);
-      }
+    let plan = investor.savingsPropertyId && investor.savingsMonthlyMinor > 0
+      ? (await tx.select().from(properties).where(eq(properties.id, investor.savingsPropertyId)).for("update"))[0]
+      : undefined;
+
+    // Die Häuser, in die man investiert oder spart, erreichen im Lauf des Jahres das Mindestziel. Dann gehört das Haus der AG.
+    const targets = new Map(rows.filter((row) => row.shares > 0).map((row) => [row.property.id, row.property]));
+    if (plan) targets.set(plan.id, plan);
+    for (const property of targets.values()) {
+      if (earnsRent(property)) continue;
+      const sharesSold = Math.max(property.sharesSold, property.sharesMinimum);
+      await tx.update(properties).set({ sharesSold }).where(eq(properties.id, property.id));
+      result.reached.push(property.name);
+      for (const row of rows) if (row.property.id === property.id) row.property = { ...row.property, sharesSold };
+      if (plan?.id === property.id) plan = { ...plan, sharesSold };
     }
 
-    let plan = investor.savingsPropertyId ? (await tx.select().from(properties).where(eq(properties.id, investor.savingsPropertyId)).for("update"))[0] : undefined;
     let cash = investor.savingsCashMinor;
     // Anteilsmonate pro Haus, am Schluss einmal gerundet, damit das Jahr genau der Jahresmiete entspricht.
     const shareMonths = new Map<string, number>();
@@ -172,7 +186,12 @@ export async function advanceOneYear(): Promise<YearResult> {
         if (shares === 0 || !earnsRent(property) || !rentStarted(property, at)) continue;
         shareMonths.set(id, (shareMonths.get(id) ?? 0) + shares);
       }
-      if (plan && investor.savingsMonthlyMinor > 0) {
+      if (plan) {
+        // Ist das Haus voll finanziert, pausiert der Sparplan, statt Raten ohne Gegenwert einzuziehen.
+        if (sharesAvailable(plan) === 0) {
+          result.planFull = plan.name;
+          continue;
+        }
         cash += investor.savingsMonthlyMinor;
         const count = Math.min(Math.floor(cash / plan.sharePriceMinor), sharesAvailable(plan));
         if (count > 0) {
@@ -184,8 +203,9 @@ export async function advanceOneYear(): Promise<YearResult> {
         }
       }
     }
-    for (const row of rows) {
-      if (!rentStarted(row.property, investor.simulatedMonths) && rentStarted(row.property, investor.simulatedMonths + 12)) result.opened.push(row.property.name);
+    for (const [id, shares] of owned) {
+      const property = byId.get(id)!;
+      if (shares > 0 && !rentStarted(property, investor.simulatedMonths) && rentStarted(property, investor.simulatedMonths + 12)) result.opened.push(property.name);
     }
 
     for (const [id, months] of shareMonths) {

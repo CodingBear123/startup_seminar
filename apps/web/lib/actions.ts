@@ -15,7 +15,7 @@ function text(form: FormData, name: string): string {
 export async function buyAction(form: FormData) {
   const slug = text(form, "slug");
   const raw = text(form, "shares");
-  const back = (error: string) => redirect(`/haeuser/${encodeURIComponent(slug)}/kaufen?fehler=${error}&anteile=${encodeURIComponent(raw)}`);
+  const back: (error: string) => never = (error) => redirect(`/haeuser/${encodeURIComponent(slug)}/kaufen?fehler=${error}&anteile=${encodeURIComponent(raw)}`);
 
   const shares = parseShares(raw);
   const displayName = text(form, "displayName");
@@ -24,7 +24,7 @@ export async function buyAction(form: FormData) {
   if (displayName.length < 2 || displayName.length > 40) back("name");
   if (!UUID.test(requestKey)) back("formular");
 
-  const result = await buyShares({ requestKey, slug, shares: shares!, displayName });
+  const result = await buyShares({ requestKey, slug, shares, displayName });
   if (!result.ok) back(result.error === "not_enough_shares" ? "ausverkauft" : result.error === "below_minimum" ? "minimum" : "anteile");
 
   revalidatePath("/", "layout");
@@ -34,15 +34,15 @@ export async function buyAction(form: FormData) {
 export async function sellAction(form: FormData) {
   const slug = text(form, "slug");
   const raw = text(form, "shares");
-  const back = (error: string) => redirect(`/portfolio/${encodeURIComponent(slug)}/verkaufen?fehler=${error}`);
+  const back: (error: string) => never = (error) => redirect(`/portfolio/${encodeURIComponent(slug)}/verkaufen?fehler=${error}`);
 
   const shares = parseShares(raw);
   const requestKey = text(form, "requestKey");
   if (shares === null) back("anteile");
   if (!UUID.test(requestKey)) back("formular");
 
-  const result = await sellShares({ requestKey, slug, shares: shares!});
-  if (!result.ok) back(result.error === "not_enough_shares" ? "bestand" : "anteile");
+  const result = await sellShares({ requestKey, slug, shares });
+  if (!result.ok) back(result.error === "not_enough_shares" ? "bestand" : result.error === "market_closed" ? "zweitmarkt" : "anteile");
 
   revalidatePath("/", "layout");
   redirect(`/portfolio?verkauft=${encodeURIComponent(slug)}&anteile=${shares}`);
@@ -54,6 +54,7 @@ export async function advanceYearAction() {
   const params = new URLSearchParams({ jahr: "1", miete: String(result.earnedMinor), gespart: String(result.savedShares) });
   if (result.reached.length > 0) params.set("ziel", result.reached.join(", "));
   if (result.opened.length > 0) params.set("bezug", result.opened.join(", "));
+  if (result.planFull) params.set("voll", result.planFull);
   redirect(`/portfolio?${params}`);
 }
 
@@ -63,7 +64,7 @@ export async function savingsPlanAction(form: FormData) {
   const slug = text(form, "slug");
   const rate = Number(text(form, "rate"));
   const displayName = text(form, "displayName") || "Du";
-  const back = (error: string) => redirect(`/haeuser/${encodeURIComponent(slug)}?fehler=${error}#sparplan`);
+  const back: (error: string) => never = (error) => redirect(`/haeuser/${encodeURIComponent(slug)}?fehler=${error}#sparplan`);
   if (!SAVINGS_RATES.has(rate) || rate * 100 < SAVINGS_MINIMUM_MINOR) back("sparplan");
   if (displayName.length < 2 || displayName.length > 40) back("name");
   if (!(await setSavingsPlan({ slug, monthlyMinor: rate * 100, displayName }))) back("sparplan");
