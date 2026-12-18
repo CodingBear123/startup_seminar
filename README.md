@@ -40,7 +40,7 @@ Die Häuser sind aus Mosaikformen gezeichnet: Platten, Backstein, Fensterbänder
 
 ## Team
 
-Entstanden im Startup-Seminar der Universität Zürich (HS26), gemeinsam im Team.
+Entstanden im Startup-Seminar der Universität Zürich (HS26) von Team 3.
 
 | Name | Bereich |
 |---|---|
